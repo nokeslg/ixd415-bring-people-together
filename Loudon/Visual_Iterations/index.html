@@ -6,7 +6,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat+Brush&family=Rubik:wght@400;600;800&family=Gloock&family=Silkscreen&family=DM+Sans:wght@400;600;700&family=Unbounded:wght@500;800&family=Archivo:wght@400;600;800&family=Big+Shoulders+Display:wght@800;900&family=Archivo+Narrow:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Caveat+Brush&family=Rubik:wght@400;600;800&family=Gloock&family=Silkscreen&family=DM+Sans:wght@400;600;700&family=Unbounded:wght@500;800&family=Archivo:wght@400;600;800&family=Big+Shoulders+Display:wght@800;900&family=Archivo+Narrow:wght@500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap">
 <style>
 /* Layout: a neutral shell with five full-width bands; each band is its own visual world with 3 phone screens. */
 :root {
@@ -174,6 +174,92 @@ canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 .mix p { margin: 0; max-width: 66ch; color: var(--muted); }
 .mix ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
 .mix ol b { color: var(--fg); }
+
+/* Side Quest (Madi's V4) band */
+#side-quest { --band-bg: #0a0a0b; --band-ink: #f4efe6; --band-muted: #a19ca8; --h2-font: "Instrument Serif", Georgia, serif; --h2-size: clamp(60px, 10vw, 120px); --take-bg: rgba(255,255,255,.07); }
+#side-quest h2 em, .combo h2 em { color: #ff4fa3; font-style: italic; }
+.madi-shots { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 36px; position: relative; z-index: 1; }
+.madi-shots figure { margin: 0; width: 196px; max-width: 100%; display: grid; gap: 8px; }
+.madi-shots img { width: 100%; height: auto; display: block; }
+.madi-shots figcaption { font-size: 13px; color: var(--band-muted); }
+.combo { --band-bg: #121114; --band-ink: #f4efe6; --band-muted: #a7a2ad; --h2-font: "Instrument Serif", Georgia, serif; --h2-size: clamp(44px, 7vw, 84px); --take-bg: rgba(255,255,255,.07); border-top: 1px solid #2b2a30; }
+.divider { padding-block: 56px 8px; }
+.divider h2 { margin: 0 0 8px; font-size: clamp(28px, 4vw, 40px); line-height: 1.05; }
+.divider p { margin: 0; color: var(--muted); max-width: 66ch; }
+body.solo .divider { display: none; }
+
+/* Side Quest phone base */
+.phone.sq { --p-bg: #0a0a0b; --p-ink: #f4efe6; --p-muted: #9e99a5; --p-surface: #18181b; --p-line: #2b2a30; --p-accent: #f6efe2; --p-accent-ink: #111; --p-sel: rgba(255,79,163,.14); --p-sel-ink: #f4efe6; --p-sel-edge: #ff4fa3; --p-radius: 14px; --p-btn-radius: 999px; --p-body: "DM Sans", system-ui, sans-serif; --pink: #ff4fa3; --lime: #d8f34a; --green: #1fa35c; --serif: "Instrument Serif", Georgia, serif; --p-pill: #2b2a30; --p-pill-ink: #f4efe6; }
+.sq .scr { padding-bottom: 66px; gap: 9px; }
+.sq .av { align-self: flex-end; width: 34px; height: 34px; border-radius: 50%; background: #2a2140; display: grid; place-items: center; position: relative; flex: none; }
+.sq .av svg { width: 30px; height: 30px; }
+.sq .av i { position: absolute; right: -2px; bottom: -2px; width: 13px; height: 13px; border-radius: 50%; background: var(--lime); color: #111; font: 700 9px/13px sans-serif; text-align: center; font-style: normal; }
+.sq .hi { font-family: var(--serif); font-size: 29px; line-height: 1.02; margin: 0; font-weight: 400; }
+.sq em { color: var(--pink); font-style: italic; }
+.sq .chips { display: flex; gap: 6px; overflow: hidden; flex: none; }
+.sq .chip { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--p-line); background: var(--p-surface); font-weight: 600; font-size: 11.5px; white-space: nowrap; }
+.sq .chip.on { background: var(--lime); color: #111; border-color: var(--lime); }
+.sq .big { border-radius: 18px; padding: 12px 13px; position: relative; overflow: hidden; display: grid; align-content: end; gap: 2px; }
+.sq .big b { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: .95; }
+.sq .big small { font-size: 10.5px; font-weight: 600; line-height: 1.25; }
+.sq .spin { background: linear-gradient(100deg, #ff4fa3 0%, #ff8a3d 55%, #ffd23f 100%); color: #1a0f12; min-height: 92px; }
+.sq .spin .dice { position: absolute; right: 12px; top: 18px; width: 42px; height: 42px; border-radius: 10px; background: #fff; box-shadow: inset -4px -4px 0 #d9d4cc; transform: rotate(14deg); }
+.sq .spin .dice::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 30%, #111 3.5px, transparent 4px), radial-gradient(circle at 70% 70%, #111 3.5px, transparent 4px), radial-gradient(circle at 50% 50%, #e0245e 3.5px, transparent 4px); }
+.sq .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sq .cards2 .big { min-height: 96px; }
+.sq .cards2 .big b { font-size: 22px; }
+.sq .start { background: linear-gradient(160deg, #c6f03c, #1fa35c); color: #0d1a10; }
+.sq .random { background: linear-gradient(160deg, #3b3bff, #8a4bff); color: #fff; }
+.sq .sec { font-family: var(--serif); font-size: 21px; line-height: 1; font-weight: 400; margin: 2px 0 0; }
+.sq .q { font-family: var(--serif); font-size: 28px; line-height: 1.02; margin: 0; font-weight: 400; }
+.sq .segs { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.sq .segs i { height: 3px; border-radius: 2px; background: #2b2a30; }
+.sq .segs i.on { background: var(--pink); }
+.sq .opt { border-width: 1.5px; }
+.sq .opt.sel .chk { background: var(--pink); color: #111; border-radius: 50%; }
+.sq .duo { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: auto; }
+.sq .duo .btn.ghost { border: 1.5px solid #f4efe6; padding-inline: 16px; }
+.sq .btn.go { background: var(--green); color: #07150c; }
+.sq .msg.mine { background: var(--pink); color: #111; border-color: var(--pink); }
+.sq .send { width: 32px; height: 32px; border-radius: 50%; background: var(--pink); color: #111; display: grid; place-items: center; font-weight: 800; flex: none; }
+.sq .place { font-family: var(--serif); font-size: 32px; line-height: 1; margin: 0; font-weight: 400; }
+.sq .nav { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; display: flex; justify-content: space-around; align-items: center; background: #151518; border: 1px solid var(--p-line); border-radius: 999px; padding: 5px 8px; font-size: 9px; color: var(--p-muted); }
+.sq .nav span { display: grid; justify-items: center; gap: 1px; }
+.sq .nav svg { width: 15px; height: 15px; }
+.sq .nav .on { color: var(--lime); }
+.sq .nav .plus { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd23f, #ff4f4f 60%, #e0245e); color: #111; font-size: 22px; line-height: 38px; text-align: center; box-shadow: 0 0 0 4px #0a0a0b; margin-top: -14px; }
+.sq .member em { color: var(--p-muted); font-style: normal; }
+.sq .member em.here { color: #3ad16b; }
+.sq .happen { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+
+/* Combo A: + Late-Night Poster */
+.c-poster .big b { font-family: "Bagel Fat One", "Arial Black", sans-serif; font-size: 30px; letter-spacing: -.01em; }
+.c-poster .cards2 .big b { font-size: 19px; line-height: 1; }
+.c-poster .sec { font-family: "Caveat Brush", cursive; font-size: 23px; color: var(--lime); }
+.c-poster .opt.sel { background: var(--pink); color: #111; border-color: var(--pink); box-shadow: 3px 3px 0 var(--lime); }
+.c-poster .opt.sel .chk { background: #111; color: var(--pink); }
+.c-poster .chip.on { transform: rotate(-3deg); box-shadow: 2px 2px 0 var(--pink); }
+.c-poster .btn.go, .c-poster .duo .btn:not(.ghost) { box-shadow: 3px 3px 0 var(--pink); }
+
+/* Combo B: + Pixel Dream */
+.c-pixel .p-kicker, .c-pixel .live, .c-pixel .nav, .c-pixel .big small, .c-pixel .pill, .c-pixel .btn { font-family: "Silkscreen", monospace; font-weight: 400; letter-spacing: .02em; }
+.c-pixel .btn, .c-pixel .opt, .c-pixel .chip, .c-pixel .big { border-radius: 4px; }
+.c-pixel .opt.sel { box-shadow: 4px 4px 0 var(--lime); }
+.c-pixel .duo .btn:not(.ghost), .c-pixel .btn.go { box-shadow: 4px 4px 0 var(--pink); }
+.c-pixel .chip.on { box-shadow: 3px 3px 0 var(--pink); }
+.c-pixel .big { box-shadow: 4px 4px 0 #2b2a30; }
+.c-pixel .live i { border-radius: 0; }
+
+/* Combo C: + Brunch Club and Soft Hello */
+.c-color .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+.c-color .place, .c-color .big b { font-family: "Big Shoulders Display", "Arial Narrow", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: .01em; }
+.c-color .big b { font-size: 34px; line-height: .9; }
+.c-color .cards2 .big b { font-size: 24px; }
+.c-color .place { font-size: 38px; }
+.c-color .msg { background: #fff3e2; color: #1a1410; border-color: #fff3e2; }
+.c-color .msg b { color: #7a6a58; }
+.c-color .cat { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+
 .foot { padding-block: 36px 56px; color: var(--muted); font-size: 13px; }
 .foot p { margin: 0; max-width: 70ch; }
 
@@ -183,11 +269,47 @@ body.solo .intro, body.solo .foot { display: none; }
 
 <header class="wrap intro">
   <div class="eyebrow">IXD415 · Group 3 · Loudon</div>
-  <h1>Open Seat, five ways</h1>
-  <p>Five visual directions for Open Seat, pulled from my mood board. Each one shows the same three screens: a quiz question, the board, and a group. <b>Every quiz screen shows the picked answer staying highlighted</b>, since V3 testing showed nobody could tell what they'd tapped.</p>
-  <p>The archetype mascots are rough placeholders I drew to show how characters could work in each style. They're not final branding.</p>
+  <h1>Side Quest, plus the fun parts</h1>
+  <p><b>Madi's V4 (Side Quest) is our base.</b> First are her screens and what's working in them. Next are three combos that keep her look and add the fun fonts, colors and shapes from my five directions. My five directions are at the bottom for reference.</p>
+  <p>Every quiz screen shows the picked answer staying highlighted, since V3 testing showed nobody could tell what they'd tapped.</p>
+  <p>The mascots in my directions and the combos are rough placeholders. Madi's Sunshine character is the one to build from.</p>
   <nav class="jump" aria-label="Directions" id="jump"></nav>
 </header>
+
+<section class="dir" id="side-quest" aria-labelledby="side-quest-h">
+  <div class="wrap">
+    <div class="dir-head">
+      <div>
+        <div class="num">The base · Madi's V4</div>
+        <h2 id="side-quest-h">Side <em>Quest</em></h2>
+        <ul class="notes">
+          <li><b>From</b><span>Madi's working prototype, captured Nov 18 (18 screens in our Figma).</span></li>
+          <li><b>Feels like</b><span>A night out on your phone: near-black, a tall elegant serif with pink italic words, and big glowing gradient cards.</span></li>
+          <li><b>Why it fits</b><span>It already covers the whole flow (sign up, quiz, verify, home, plans, groups, profile), and it fixes things from our testing: a selected state, a timer, and a turn-away for private places.</span></li>
+        </ul>
+        <div class="take">
+          <div><h4>What's working</h4><ul><li>The serif with pink italics (“Hi <i>Ava</i>”, “Plan an <i>outing</i>”) gives it a voice right away.</li><li>Spin, Start a group and Random group are big, colorful and easy to tell apart.</li><li>The lime chips and pink-outlined answers make choices obvious.</li><li>The Sunshine character (a chunky shape with line-drawn arms and legs) is the best mascot any of us has made.</li></ul></div>
+          <div><h4>Where ours can help</h4><ul><li>Everything but the mascot is very polished, so it can feel serious for a game-like app.</li><li>One serif does all the talking. A second, louder font could make the action cards feel like fun.</li><li>Gradients carry the color. Activity types (food, study, hang out, events) don't have their own color yet.</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <div class="madi-shots">
+      <figure><img src="madi/signup.png" alt="Madi's sign-up screen" loading="lazy"><figcaption>01 Sign up</figcaption></figure>
+      <figure><img src="madi/quiz.png" alt="Madi's quiz question with a picked answer" loading="lazy"><figcaption>03 Quiz question</figcaption></figure>
+      <figure><img src="madi/result.png" alt="Madi's quiz result, The Sunshine" loading="lazy"><figcaption>07 Result</figcaption></figure>
+      <figure><img src="madi/home.png" alt="Madi's home screen" loading="lazy"><figcaption>09 Home</figcaption></figure>
+      <figure><img src="madi/group.png" alt="Madi's group chat" loading="lazy"><figcaption>15 My group</figcaption></figure>
+      <figure><img src="madi/finding.png" alt="Madi's finding-your-group timer" loading="lazy"><figcaption>18 Finding your group</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div id="combos"></div>
+
+<div class="wrap divider">
+  <h2>Where the fun pieces come from</h2>
+  <p>My five directions from the mood board, with what's working and what's not in each.</p>
+</div>
 
 <main id="dirs"></main>
 
@@ -501,7 +623,6 @@ function section(d, n) {
 }
 
 document.getElementById("dirs").innerHTML = D.map(section).join("");
-document.getElementById("jump").innerHTML = D.map((d, i) => `<a href="#${d.id}">${i + 1}. ${d.name}</a>`).join("");
 
 // Pixel Dream: draw each mascot tiny, then scale it up so it turns into pixels.
 const pixelDir = D.find((d) => d.pixel);
@@ -524,6 +645,123 @@ document.querySelectorAll("canvas.px").forEach((c) => {
   }
   pixelCache[t].then(draw);
 });
+
+
+// ---------- Combos: Side Quest base + pieces from my directions ----------
+const SQM = { stroke: "#f4efe6", sw: 2.4, cheek: "#ff4fa3", hand: "#0a0a0b", lens: "#0a0a0b", f: { sun: "#ff7a1a", sunC: "#ff9a3d", quiet: "#6b4bff", cups: "#ff4fa3", food: "#ff4fa3", bowl: "#d8f34a", study: "#d8f34a", book: "#3b3bff", easy: "#f6efe2", mug: "#ff7a1a" } };
+const ICON = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
+  plans: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  groups: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M15 15c3 0 6 1.5 6 4.5"/></svg>',
+  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.5-7 8-7s8 2.5 8 7"/></svg>',
+};
+const nav = (on) => `<div class="nav">${["home", "plans"].map((k) => `<span class="${on === k ? "on" : ""}">${ICON[k]}${k[0].toUpperCase() + k.slice(1)}</span>`).join("")}<span class="plus">+</span>${["groups", "profile"].map((k) => `<span class="${on === k ? "on" : ""}">${ICON[k]}${k[0].toUpperCase() + k.slice(1)}</span>`).join("")}</div>`;
+const CATS = { food: ["Food", "#ff8a3d"], study: ["Study", "#4f7bff"], hang: ["Hang out", "#d8f34a"], events: ["Events", "#ff4fa3"] };
+
+const COMBOS = [
+  {
+    id: "sq-poster", cls: "c-poster", name: "Side Quest + Late-Night Poster", title: "Side Quest, <em>louder</em>",
+    added: "Bagel Fat One on the big action cards, sticker-style picks (pink fill with a lime offset), tilted chips, starbursts, and handwritten section labels.",
+    why: "Keeps Madi's calm serif for talking to you, and lets the actions shout. It feels most like an event.",
+    watch: "Two display fonts plus a handwritten one is a lot. Bagel should only go on the 3 big action cards.",
+    decor: [
+      `<div style="top:258px;right:-40px">${burst(110, "#d8f34a", 12, 0.6)}</div>`,
+      `<div style="top:330px;right:-50px">${burst(120, "#ff4fa3", 12, 0.6)}</div>`,
+      `<div style="top:-36px;right:-42px">${burst(110, "#ff8a3d", 11, 0.6)}</div>`,
+    ],
+  },
+  {
+    id: "sq-pixel", cls: "c-pixel", name: "Side Quest + Pixel Dream", title: "Side Quest, <em>level up</em>",
+    added: "A pixel font for the small game-like bits (online count, question number, timers, buttons), offset pixel shadows on anything you picked or can press, and pixel sparkles for live moments.",
+    why: "Leans into “side quest” as a game, and the offset shadows give every tap a clear pressed and picked state.",
+    watch: "The pixel font must stay on short labels only. Long text in it is hard to read.",
+    decor: [
+      `<div style="top:104px;right:16px">${pixels(SPARK, { x: "#d8f34a" }, 3)}</div><div style="top:262px;right:26px">${pixels(SPARK, { x: "#ff4fa3" }, 3)}</div>`,
+      `<div style="top:300px;right:22px">${pixels(SPARK, { x: "#d8f34a" }, 3)}</div>`,
+      `<div style="top:22px;right:22px">${pixels(SPARK, { x: "#ff4fa3" }, 3)}</div><div style="top:360px;right:12px">${pixels(SPARK, { x: "#d8f34a" }, 2)}</div>`,
+    ],
+  },
+  {
+    id: "sq-color", cls: "c-color", name: "Side Quest + Brunch Club + Soft Hello", title: "Side Quest, <em>color-coded</em>",
+    added: "A color for each activity (food orange, study blue, hang out lime, events pink) on chips and tags, tall condensed caps for place names and action cards, and cream chat bubbles.",
+    why: "You can tell what kind of group it is at a glance, and place names like MRS. E'S read like a sign.",
+    watch: "Four activity colors plus the gradients can get noisy. The gradients might need to calm down.",
+    decor: [() => "", () => "", () => ""].map(() => ""),
+  },
+];
+
+function sqScreens(c) {
+  const M = (t) => mascot(t, SQM);
+  const colored = c.cls === "c-color";
+  const chip = (k, on) => colored && k !== "all"
+    ? `<span class="chip${on ? " on" : ""}"><span class="dot" style="background:${CATS[k][1]}"></span>${CATS[k][0]}</span>`
+    : `<span class="chip${on ? " on" : ""}">${k === "all" ? "Everything" : CATS[k][0]}</span>`;
+  const home = `
+    <div class="av">${M("sun")}<i>✓</i></div>
+    <h3 class="hi">Hi <em>Ava</em>,<br>what are you up for?</h3>
+    <div class="live"><i></i>3 online right now</div>
+    <div class="chips">${chip("all", true)}${chip("food")}${chip("study")}${chip("hang")}</div>
+    <div class="big spin"><span class="dice"></span><b>Spin</b><small>Drop me into an open<br>group right now</small></div>
+    <div class="cards2">
+      <div class="big start"><b>Start a group</b><small>Pick the spot, people join you</small></div>
+      <div class="big random"><b>Random group</b><small>2 waiting now</small></div>
+    </div>
+    <div class="happen"><h4 class="sec">Happening <em>now</em></h4>${colored ? `<span class="cat" style="background:${CATS.food[1]};color:#111">Food</span>` : '<span class="pill">30 min left</span>'}</div>
+    ${nav("home")}`;
+  const quiz = `
+    <div class="p-top"><span class="p-back">←</span><span class="p-kicker">Question 1 of 8</span></div>
+    <div class="segs"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h3 class="q">In a new group, you're <em>usually…</em></h3>
+    <div class="opts">
+      <div class="opt sel"><span>Getting everyone talking</span><span class="chk">✓</span></div>
+      <div class="opt">Listening and easing in</div>
+      <div class="opt">Suggesting what to do next</div>
+    </div>
+    <div class="peek">${M("sun")}<span>So far you're leaning<br><b>The Sunshine</b></span></div>
+    <div class="duo"><div class="btn ghost">Back</div><div class="btn">Next</div></div>`;
+  const group = `
+    ${colored ? `<span class="cat" style="align-self:flex-start;background:${CATS.food[1]};color:#111">Food</span>` : '<span class="tag" style="background:var(--lime);color:#111">Food</span>'}
+    <h3 class="place">Mrs. E's</h3>
+    <span class="p-kicker">Ground floor · booth by the window · 30 min left</span>
+    <div class="card">
+      <div class="member">${M("food")}<div><b>Cleo</b> <small>The Foodie · host</small></div><em class="here">here</em></div>
+      <div class="member">${M("sun")}<div><b>Ava (you)</b> <small>The Sunshine · ✓ verified</small></div><em>on the way</em></div>
+    </div>
+    <div class="row2"><div class="btn go">I'm here</div><div class="btn ghost">Leave</div></div>
+    <h4 class="sec">Group <em>chat</em></h4>
+    <div class="chat">
+      <div class="msg"><b>Cleo</b>I'm in the yellow jacket!</div>
+      <div class="msg mine">Be there in 5</div>
+    </div>
+    <div class="input"><span>Message</span><span class="send">↑</span></div>
+    ${nav("groups")}`;
+  const caps = [["Home", "Madi's three big actions, with the combo's fonts and colors."], ["Quiz", "the picked answer is obvious, in the combo's style."], ["Group", "who's there, I'm here, and chat."]];
+  return [home, quiz, group].map((html, i) => `
+    <figure class="shot" style="margin:0">
+      <div class="phone sq ${c.cls}"><div class="decor">${typeof c.decor[i] === "string" ? c.decor[i] : ""}</div><div class="scr">${html}</div></div>
+      <p><b>${caps[i][0]}:</b> ${caps[i][1]}</p>
+    </figure>`).join("");
+}
+
+document.getElementById("combos").innerHTML = COMBOS.map((c, n) => `
+  <section class="dir combo" id="${c.id}" aria-labelledby="${c.id}-h">
+    <div class="wrap">
+      <div class="dir-head">
+        <div>
+          <div class="num">Combo ${n + 1} of 3 · ${c.name}</div>
+          <h2 id="${c.id}-h">${c.title}</h2>
+          <ul class="notes">
+            <li><b>Keeps</b><span>Madi's dark base, serif with pink italics, gradient action cards, lime chips, bottom tab bar.</span></li>
+            <li><b>Adds</b><span>${c.added}</span></li>
+            <li><b>Why</b><span>${c.why}</span></li>
+            <li><b>Watch out</b><span>${c.watch}</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="phones">${sqScreens(c)}</div>
+    </div>
+  </section>`).join("");
+document.getElementById("jump").innerHTML = `<a href="#side-quest">Side Quest (base)</a>` + COMBOS.map((c, i) => `<a href="#${c.id}">Combo ${i + 1}</a>`).join("") + D.map((d, i) => `<a href="#${d.id}">${i + 1}. ${d.name}</a>`).join("");
 
 // #only-<id> shows a single direction (used for screenshots).
 function solo() {

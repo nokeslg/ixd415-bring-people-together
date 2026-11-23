@@ -1,5 +1,7 @@
 # Open Seat: 5 visual iterations
 
+**Update (Nov 23):** we're going with Madi's V4, **Side Quest**, as the base. The page now opens with her screens (in [madi/](madi/)), then three combos that keep her look and add fun pieces from these five directions: Side Quest + Late-Night Poster, + Pixel Dream, and + Brunch Club and Soft Hello. Open [index.html](index.html) to see them.
+
 Five visual directions for Open Seat, pulled from my mood board. This is a proof of concept for picking a look as a group. Nothing here is hooked up to the live app yet.
 
 Each direction shows the same three screens:
