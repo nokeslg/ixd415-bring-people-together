@@ -163,6 +163,17 @@ canvas.px { image-rendering: pixelated; image-rendering: crisp-edges; }
 #soft-hello .phone .p-sec { font-size: 16px; font-weight: 500; font-style: italic; }
 #soft-hello .phone .member em.here::before { content: "● "; color: #ff8a3d; }
 
+.take { margin-top: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 20px; padding: 14px 16px; border-radius: 14px; background: var(--take-bg, rgba(0,0,0,.07)); max-width: 62ch; }
+@media (max-width: 560px) { .take { grid-template-columns: minmax(0, 1fr); } }
+.take h4 { margin: 0 0 4px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--band-muted); }
+.take ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.take p { grid-column: 1 / -1; margin: 4px 0 0; font-size: 14px; }
+#pixel-dream, #better-together { --take-bg: rgba(255,255,255,.08); }
+.mix { padding-block: 48px; display: grid; gap: 14px; }
+.mix h2 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.05; }
+.mix p { margin: 0; max-width: 66ch; color: var(--muted); }
+.mix ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
+.mix ol b { color: var(--fg); }
 .foot { padding-block: 36px 56px; color: var(--muted); font-size: 13px; }
 .foot p { margin: 0; max-width: 70ch; }
 
@@ -179,6 +190,17 @@ body.solo .intro, body.solo .foot { display: none; }
 </header>
 
 <main id="dirs"></main>
+
+<section class="wrap mix" aria-labelledby="mix-h">
+  <h2 id="mix-h">Mixes worth trying</h2>
+  <p>No single direction has everything. These are combinations I'd try next, before we bring in Madi's Figma designs.</p>
+  <ol>
+    <li><b>Calm but clear:</b> Soft Hello's black pill buttons and line-drawn mascots, with Brunch Club's color-coded screens and cream cards.</li>
+    <li><b>Playful game:</b> Pixel Dream's offset shadows and sparkles for selected and live moments, on top of Better Together's clean layout and readable type.</li>
+    <li><b>Event night:</b> Late-Night Poster's color and stickers, but with Soft Hello's plain buttons so actions never get lost.</li>
+  </ol>
+  <p>Leave comments right on this page: what's good, what to drop, and which pieces you'd keep.</p>
+</section>
 
 <footer class="wrap foot">
   <p>Proof of concept for picking a direction as a group. Nothing here is wired to the live app yet. Pick one (or mix: one direction's type with another's color) and we'll restyle V3 to match.</p>
@@ -353,6 +375,34 @@ const D = [
   },
 ];
 
+const TAKES = {
+ "late-night": [
+  "Most energy of the five. It reads like an event, and the mascots pop like stickers on black.|The picked answer is impossible to miss (pink fill with a green offset shadow).",
+  "The busiest one. The bubbly headline font gets hard to read on long names like DEBRUCE CENTER.|Pink and yellow show up everywhere, so the main button has to fight for attention.",
+  "The sticker-style selected state, and handwritten labels for section titles."
+ ],
+ "pixel-dream": [
+  "The most unique, and the game feel matches what user 5 said about V1.|The serif next to the pixel font is memorable, and the offset pixel shadows make buttons feel pressable.",
+  "The pixel font is hard to read at small sizes, especially in all-caps buttons.|Pixelated mascots lose their faces when they're small, and it only works in dark mode.",
+  "Offset shadows as a clear pressed and selected state, and pixel sparkles for live moments (like someone joining your group)."
+ ],
+ "better-together": [
+  "The cleanest layout and easiest to scan. The pitch is built right into the look.|The mint pill for the picked answer is very clear.",
+  "Closest to a generic tech brand. The tape and dots feel stuck on top instead of part of it.|The extra-wide font eats space on long place names.",
+  "The rounded pill selected state, and the “better together” tape as a moment when a group forms."
+ ],
+ "brunch-club": [
+  "Every screen has its own color, so you always know where you are (quiz, board, group).|The cream cards are the most readable of the five, and the tall condensed font fits long place names.",
+  "Small text sits on strong color, which is harder to read.|It can look more like an event poster than an app, and the dark green group screen feels heavy.",
+  "Color-coded screens (could also mean lunch is one color and study another), and the cream cards."
+ ],
+ "soft-hello": [
+  "The calmest and most welcoming, good for people nervous about meeting strangers.|The black pill buttons are the clearest buttons of all five, and the line-drawn mascots look best here.",
+  "The least energetic. Live stuff like “6 online” blends in.|It's close to a lot of startup brands, and the pastel screens can feel like a different app each time.",
+  "Black pill buttons and the line-drawn mascot style."
+ ]
+};
+
 // ---------- Screens (same content in every direction) ----------
 function screens(d) {
   const M = (t) => d.pixel ? `<canvas class="px" data-t="${t}" width="100" height="100" role="img" aria-label="${NAMES[t]} mascot"></canvas>` : mascot(t, d.m);
@@ -433,6 +483,11 @@ function section(d, n) {
             <li><b>Why it fits</b><span>${d.fits}</span></li>
             <li><b>Watch out</b><span>${d.watch}</span></li>
           </ul>
+          ${TAKES[d.id] ? `<div class="take">
+            <div><h4>What's working</h4><ul>${TAKES[d.id][0].split("|").map((t) => `<li>${t}</li>`).join("")}</ul></div>
+            <div><h4>What's not</h4><ul>${TAKES[d.id][1].split("|").map((t) => `<li>${t}</li>`).join("")}</ul></div>
+            <p><b>Worth stealing:</b> ${TAKES[d.id][2]}</p>
+          </div>` : ""}
         </div>
         <div class="kit">
           <div class="swatches">${d.swatches.map((c) => `<div class="sw"><i style="background:${c}"></i>${c.toUpperCase()}</div>`).join("")}</div>
