@@ -1,5 +1,5 @@
 {
-  "name": "open-seat-madi-v4",
+  "name": "side-quest",
   "main": "src/server.js",
   "compatibility_date": "2025-10-01",
   // The app's pages. Anything that isn't a file here goes to the server.

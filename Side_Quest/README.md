@@ -47,14 +47,7 @@ Our team's app (Cami, Loudon, Madi). Side Quest is the new name for Open Seat: s
 4. Commit and push, and add a line to `log.md` if you tested it with people.
 5. Publish (below) when you want testers to see the change.
 
-Who can publish what:
-
-| Step | Where it goes | Cloudflare account | Who can run it |
-| --- | --- | --- | --- |
-| 1. Server | open-seat-madi-v4.madi-ixd-bpt.workers.dev | Madi's | Madi, or anyone she adds as a member |
-| 2. Page | sqku.pages.dev | Loudon's | Loudon, or anyone he adds as a member |
-
-If you're a member of more than one Cloudflare account, wrangler asks which one to use. Pick Madi's for step 1 and Loudon's for step 2.
+Who can publish: anyone who's a member of Loudon's Cloudflare account (the team account). The server and the page both live there.
 
 ## Run it locally
 
@@ -71,21 +64,11 @@ Then open http://localhost:8788. Each browser tab is a separate person, so you c
 
 **Live link: https://sqku.pages.dev**
 
-Double-click `Publish Side Quest.command`, or run the two steps yourself:
+Double-click `Publish Side Quest.command`. It finds the team Cloudflare account (the one with the `sqku` project) and:
 
-1. `npm run deploy` publishes the live server (groups, chat, feedback) to Madi's Cloudflare account at https://open-seat-madi-v4.madi-ixd-bpt.workers.dev. The server keeps its old name on purpose: nobody sees it, and renaming it would start a new, empty server.
-2. `npm run deploy:page` publishes the page to Cloudflare Pages at https://sqku.pages.dev, the short link we share and track in [Plausible](../analytics/). The `sqku` project is in Loudon's Cloudflare account, so he runs this step, or adds Madi to his account.
+1. Publishes the live server (groups, chat, practice mode, feedback) as the `side-quest` worker in that account.
+2. Points the page at that server (`SERVER_HOST` in `public/index.html`) and publishes it to Cloudflare Pages at https://sqku.pages.dev, the short link we share and track in [Plausible](../analytics/).
 
-The page on sqku.pages.dev connects back to the server (`SERVER_HOST` in `public/index.html`), so both links share the same groups and chat. Publishing this replaces Loudon's V3 at sqku.pages.dev.
+Feedback also goes to the team's Google Sheet (`FEEDBACK_SHEET_URL` in `wrangler.jsonc`), and every response can be read at `/parties/open-seat/feedback` on the server's workers.dev address.
 
-To run it on this Mac without typing commands, double-click `Start Side Quest.command`.
-
-## Files
-
-- `plan.md`: Loudon's V3 plan, from when the app was still called Open Seat.
-- `PRODUCT.md`: who it's for, what it does, and brand notes.
-- `side-quest-palette.png`: the color palette.
-- `open-seat-v4-screens.html`: a board of the screens as of 11/18, before the rename.
-- `src/server.js`: the whole backend, including the matching rules (`fitsTogether`).
-- `public/index.html`: the whole app, including the quiz.
-- `wrangler.jsonc`: Cloudflare settings.
+Everything it printed is saved in `publish-log.txt` (not shared on GitHub). Every upload is kept by Cloudflare, so an earlier version can be brought back from Workers & Pages → sqku → Deployments.
