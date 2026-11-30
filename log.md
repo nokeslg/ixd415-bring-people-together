@@ -2,6 +2,14 @@
 
 Updated at least weekly. For each entry: what we tested, with whom, what happened, what surprised us. Newest at the top.
 
+## Week 5
+
+### Loudon: Thanksgiving break testing (Mon 11/30)
+
+11.30 - I tested on numerous people over break and was able to get a really large amount of really insightful feedback. My group met up before class to go over feedback that we all got and made a ton of changes to the app before today's class. I tested with people across all ages mainly to test accessibility and readability but also to hear different perspectives. I was able to get a lot of people my age to give input into what would make this better and what gaps currently need to be filled. Being able to send the link out got me a bunch of visitors but I wasn't able to get in depth feedback from everyone who used the app but I got a lot of quick thoughts about the design and purpose of the app which was very helpful.
+
+- Also saved in [Loudon/11-30 Thanksgiving Break Testing.md](<Loudon/11-30 Thanksgiving Break Testing.md>)
+
 ## Week 4
 
 ### Loudon: analytics hooked up (Mon 11/23)
