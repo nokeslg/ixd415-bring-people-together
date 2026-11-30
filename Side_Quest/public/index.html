@@ -294,21 +294,10 @@
   .progress i:nth-child(odd) { transform: rotate(-1.4deg); }
   .progress i:nth-child(3n) { transform: rotate(1.2deg) translateY(1px); }
 
-  /* The second pen line, just inside the edge of buttons */
-  .card, .gcard, .pcard, .list, .tabbar, .btn, .opt, .actgrid button, .status, .sugg { position: relative; }
-  .btn:not(.ghost):not(.plain):not(.sm)::before, .status::before, .actgrid button.on::before {
-    content: ""; position: absolute; inset: 4px; border: 1.5px solid var(--pen-dark); border-radius: inherit; transform: rotate(-.45deg); pointer-events: none;
-  }
-  /* Outline buttons are drawn twice, a little off, like a quick sketch */
-  .btn.ghost::before { content: ""; position: absolute; inset: -1px 1px 1px -1px; border: 1.5px solid var(--ink); opacity: .35; border-radius: var(--r-pill); transform: rotate(.7deg); pointer-events: none; }
-
-  /* Picked = circled in pen */
-  .chip { position: relative; }
-  .chip.on::before, .opt.on::before {
-    content: ""; position: absolute; inset: -4px -3px -3px -4px; border: 2px solid var(--lime); border-radius: var(--r-pill2); transform: rotate(-1.6deg); pointer-events: none;
-  }
-  .chip.on:nth-child(even)::before { transform: rotate(1.4deg); border-radius: var(--r-pill); }
-  .opt.on::before { border-color: var(--pink); inset: -4px -3px -4px -3px; border-radius: var(--r-card2); transform: rotate(-.7deg); }
+  /* No doubled pen lines anywhere: the hand-made feel comes from the uneven shapes,
+     the speckle and the mascots. Selected things just get a solid edge. */
+  .card, .gcard, .pcard, .list, .tabbar, .btn, .opt, .actgrid button, .status, .sugg, .chip { position: relative; }
+  .opt.on { border-color: var(--pink); }
   .chips.scrollx { padding: 6px 18px; }
   .chips { row-gap: 10px; }
 
