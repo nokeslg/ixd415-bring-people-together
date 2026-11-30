@@ -51,7 +51,7 @@ const GROUP_COLORS = [
 // Plans can be made up to 2 weeks ahead.
 const PLAN_AHEAD_MS = 14 * 24 * 3600_000;
 
-// Quiz results. Each has a mascot drawn by Madi (the emoji stands in until it's drawn).
+// Quiz results. Each has a mascot drawn by Madi (the emoji is only an internal key for it).
 const ARCHETYPES = {
   sunshine: { emoji: "🌻", label: "The Sunshine" },
   quiet: { emoji: "🎧", label: "The Quiet One" },
@@ -61,12 +61,12 @@ const ARCHETYPES = {
   easygoing: { emoji: "☕", label: "The Easygoing" },
 };
 const INTERESTS = {
-  music: "🎵 Music", sports: "🏀 Sports", gaming: "🎮 Gaming", art: "🎨 Art & design",
-  movies: "🎬 Movies & TV", books: "📖 Books", outdoors: "🌲 Outdoors", fitness: "💪 Fitness",
-  food: "🍳 Cooking & food", fashion: "👗 Fashion", tech: "💻 Tech", theater: "🎭 Theater",
+  music: "Music", sports: "Sports", gaming: "Gaming", art: "Art & design",
+  movies: "Movies & TV", books: "Books", outdoors: "Outdoors", fitness: "Fitness",
+  food: "Cooking & food", fashion: "Fashion", tech: "Tech", theater: "Theater",
 };
 const GENDERS = ["woman", "man", "nonbinary", "unsaid"];
-const DIETS = { vegetarian: "🥦 vegetarian", vegan: "🌱 vegan", glutenfree: "🌾 gluten-free", allergies: "⚠️ allergies" };
+const DIETS = { vegetarian: "vegetarian", vegan: "vegan", glutenfree: "gluten-free", allergies: "allergies" };
 const BUDGETS = { cheap: "$", mid: "$$" };
 
 // Can these people all sit together? Everyone's setting has to work for
@@ -109,7 +109,7 @@ const PRETEND = [
   { name: "Riley", archetype: "easygoing", gender: "nonbinary", interests: ["art", "music", "theater"] },
   { name: "Grace", archetype: "quiet", gender: "woman", interests: ["books", "movies", "outdoors"] },
 ];
-const HELLO = ["Hey! On my way 👋", "Hi! I'll be there in 5", "Yay, see you soon!", "Hey everyone!", "Omw, I'm in a green jacket"];
+const HELLO = ["Hey! On my way", "Hi! I'll be there in 5", "Yay, see you soon!", "Hey everyone!", "Omw, I'm in a green jacket"];
 const REPLY = ["Sounds good!", "Haha same", "Love that", "See you there!", "Totally", "I'm almost there", "Works for me!"];
 const HERE = ["I'm here!", "Just got here", "Found a table, come find me", "Here! By the front"];
 const clip = (s, n) => String(s ?? "").trim().slice(0, n);
@@ -155,7 +155,7 @@ export class OpenSeat extends Server {
 
   // What others can see. Gender, comfort settings and email stay private.
   publicUser(u) {
-    const tags = [...u.diet.map((d) => DIETS[d]), u.budget && BUDGETS[u.budget], u.access && "♿ accessible spot"].filter(Boolean);
+    const tags = [...u.diet.map((d) => DIETS[d]), u.budget && BUDGETS[u.budget], u.access && "accessible spot"].filter(Boolean);
     return { id: u.id, name: u.name, emoji: u.emoji, archetype: ARCHETYPES[u.archetype].label, verified: u.verified, interests: u.interests, tags };
   }
 
@@ -403,7 +403,7 @@ export class OpenSeat extends Server {
           line.push({ uid: g.id, spot: null, size, at: Date.now() });
           this.formGroups();
           const t2 = this.tables.get(u.tableId);
-          if (t2?.group) this.later(2500, () => { const first = t2.members.find((m) => this.users.get(m)?.pretend); if (first) this.say(t2, this.users.get(first), "Hi team! See you there 👋"); });
+          if (t2?.group) this.later(2500, () => { const first = t2.members.find((m) => this.users.get(m)?.pretend); if (first) this.say(t2, this.users.get(first), "Hi team! See you there"); });
         });
       }
     }

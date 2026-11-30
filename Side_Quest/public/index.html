@@ -294,17 +294,11 @@
   .progress i:nth-child(odd) { transform: rotate(-1.4deg); }
   .progress i:nth-child(3n) { transform: rotate(1.2deg) translateY(1px); }
 
-  /* The second pen line, just inside the edge */
+  /* The second pen line, just inside the edge of buttons */
   .card, .gcard, .pcard, .list, .tabbar, .btn, .opt, .actgrid button, .status, .sugg { position: relative; }
-  .poster::before, .hero::before, .tile::before, .inbanner::before, .banner::before,
   .btn:not(.ghost):not(.plain):not(.sm)::before, .status::before, .actgrid button.on::before {
     content: ""; position: absolute; inset: 4px; border: 1.5px solid var(--pen-dark); border-radius: inherit; transform: rotate(-.45deg); pointer-events: none;
   }
-  .tile:nth-child(2)::before, .hero::before { transform: rotate(.5deg); }
-  .card::before, .gcard::before, .pcard::before, .list::before, .tabbar::before {
-    content: ""; position: absolute; inset: 4px; border: 1.2px solid var(--pen-light); border-radius: inherit; transform: rotate(-.3deg); pointer-events: none; z-index: 1;
-  }
-  .gcard:nth-child(even)::before, .list:nth-of-type(even)::before { transform: rotate(.35deg); }
   /* Outline buttons are drawn twice, a little off, like a quick sketch */
   .btn.ghost::before { content: ""; position: absolute; inset: -1px 1px 1px -1px; border: 1.5px solid var(--ink); opacity: .35; border-radius: var(--r-pill); transform: rotate(.7deg); pointer-events: none; }
 
@@ -367,7 +361,7 @@
   .scard p { font-size: 17px; font-weight: 600; margin: 14px 0 0; line-height: 1.35; }
   .scard .sart { line-height: 0; }
   .crew { display: flex; justify-content: center; margin: -6px -8px 0; }
-  .crew img { margin: 0 -14px; }
+  .crew img { margin: 0 -13px; }
   .crew img:nth-child(odd) { transform: rotate(-6deg); }
   .crew img:nth-child(even) { transform: rotate(5deg) translateY(10px); }
   .dots { display: flex; justify-content: center; gap: 4px; margin: 12px 0 0; }
@@ -383,6 +377,7 @@
   .fbcard p { margin: 0 0 14px; }
 
   /* Your friend type hops in when you get your result */
+  .facei { display: inline-grid; place-items: center; vertical-align: middle; line-height: 0; }
   .hop { display: inline-block; animation: hop .75s cubic-bezier(.2, .9, .3, 1.2) both; transform-origin: 50% 100%; }
   @keyframes hop {
     0% { transform: translateY(18px) scale(.92, 1.06); opacity: 0; }
@@ -409,7 +404,7 @@
 <script>
 // ---------- Content ----------
 // Archetypes from the personality quiz: what kind of friend you are, and who you click with.
-// Madi draws a mascot for each one; the emoji stands in until it's drawn.
+// Each one has a mascot drawn by Madi. The emoji is only an internal key for it.
 const ARCHETYPES = {
   sunshine: { emoji: "🌻", label: "The Sunshine", about: "The friend who gets everyone talking.", meets: "Quiet Ones and Easygoings who love a good conversation.", g: "g-pink" },
   quiet: { emoji: "🎧", label: "The Quiet One", about: "Calm company and a really good listener.", meets: "Sunshines who carry the chat, and Study Buddies.", g: "g-blue" },
@@ -419,10 +414,13 @@ const ARCHETYPES = {
   easygoing: { emoji: "☕", label: "The Easygoing", about: "Up for whatever, easy to be around.", meets: "Pretty much everyone.", g: "g-lime" },
 };
 // Madi's mascots. Friend types without one yet keep their emoji.
-const MASCOTS = { "🌻": "mascots/sunshine.webp", "🎧": "mascots/quiet.webp", "🍜": "mascots/foodie.webp", "🧠": "mascots/study.webp" };
+const MASCOTS = { "🌻": "mascots/sunshine.webp", "🎧": "mascots/quiet.webp", "🍜": "mascots/foodie.webp", "🧠": "mascots/study.webp", "🧭": "mascots/adventurer.webp", "☕": "mascots/easygoing.webp" };
+// If a friend type ever has no mascot image, it shows a drawn icon instead.
+const FACE_ICON = { "🧭": "compass", "☕": "hangout", "🌻": "smile", "🎧": "headphones", "🍜": "food", "🧠": "study" };
 function face(emoji, px, extra = "") {
   const src = MASCOTS[emoji];
-  return src ? `<img class="mascot" src="${src}" alt="" style="width:${px}px;height:${px}px;${extra}">` : esc(emoji);
+  if (src) return `<img class="mascot" src="${src}" alt="" style="width:${px}px;height:${px}px;${extra}">`;
+  return `<span class="facei" style="width:${px}px;height:${px}px;${extra}">${ic(FACE_ICON[emoji] || "smile", Math.round(px * 0.62), px > 60 ? 1.5 : 2)}</span>`;
 }
 // Mascots are drawn for a dark background, so their cards are dark with a soft glow.
 const cardFor = (type) => (MASCOTS[type.emoji] ? "g-night" : type.g);
@@ -445,16 +443,20 @@ const COMFORT = [
 const comfortOptions = (gender) => (gender === "unsaid" ? COMFORT.slice(0, 1) : COMFORT);
 const GENDERS = [["woman", "Woman"], ["man", "Man"], ["nonbinary", "Nonbinary"], ["unsaid", "Prefer not to say"]];
 const TIMES = [["15", "A quick 15 min"], ["30", "About 30 min"], ["45", "45 min or so"], ["60", "An hour or more"]];
-const INTERESTS = [["music", "🎵 Music"], ["sports", "🏀 Sports"], ["gaming", "🎮 Gaming"], ["art", "🎨 Art & design"], ["movies", "🎬 Movies & TV"], ["books", "📖 Books"], ["outdoors", "🌲 Outdoors"], ["fitness", "💪 Fitness"], ["food", "🍳 Cooking & food"], ["fashion", "👗 Fashion"], ["tech", "💻 Tech"], ["theater", "🎭 Theater"]];
+// [key, label, icon]: every choice gets a drawn icon from GLYPHS.
+const INTERESTS = [["music", "Music", "music"], ["sports", "Sports", "ball"], ["gaming", "Gaming", "gamepad"], ["art", "Art & design", "palette"], ["movies", "Movies & TV", "film"], ["books", "Books", "study"], ["outdoors", "Outdoors", "tree"], ["fitness", "Fitness", "dumbbell"], ["food", "Cooking & food", "food"], ["fashion", "Fashion", "hanger"], ["tech", "Tech", "laptop"], ["theater", "Theater", "masks"]];
 const interestLabel = (k) => (INTERESTS.find(([i]) => i === k) || [k, k])[1];
-const DIETS = [["vegetarian", "🥦 Vegetarian"], ["vegan", "🌱 Vegan"], ["glutenfree", "🌾 Gluten-free"], ["allergies", "⚠️ Allergies"]];
+const interestPill = (k) => { const it = INTERESTS.find(([i]) => i === k); return `<span class="pill">${it ? ic(it[2], 13) + " " : ""}${esc(it ? it[1] : k)}</span>`; };
+const DIETS = [["vegetarian", "Vegetarian", "leaf"], ["vegan", "Vegan", "sprout"], ["glutenfree", "Gluten-free", "wheat"], ["allergies", "Allergies", "alert"]];
+// A choice's label with its icon in front (choices without an icon are just text).
+const withIcon = (l, icon) => (icon ? `${ic(icon, 17)} ${l}` : l);
 const BUDGETS = [["cheap", "$"], ["mid", "$$"]];
 const MAX_INTERESTS = 6;
 
 // The personality quiz: one question per screen.
 const QUESTIONS = [
-  { key: "vibe", q: "In a new group, you're usually…", options: [["talk", "🗣️ Getting everyone talking"], ["listen", "🎧 Listening and easing in"], ["plan", "🗺️ Suggesting what to do next"]] },
-  { key: "free", q: "Your perfect free afternoon?", options: [["food", "🍜 Trying a new food spot"], ["event", "🎟️ Going to an event or a game"], ["study", "📚 Getting work done with company"], ["coffee", "☕ Coffee and a long talk"]] },
+  { key: "vibe", q: "In a new group, you're usually…", options: [["talk", "Getting everyone talking", "speech"], ["listen", "Listening and easing in", "headphones"], ["plan", "Suggesting what to do next", "map"]] },
+  { key: "free", q: "Your perfect free afternoon?", options: [["food", "Trying a new food spot", "food"], ["event", "Going to an event or a game", "event"], ["study", "Getting work done with company", "study"], ["coffee", "Coffee and a long talk", "hangout"]] },
   { key: "interests", q: "What are you into?", note: `Pick up to ${MAX_INTERESTS}. We'll lean toward people who like the same things.` },
   { key: "gender", q: "I am a…", note: "Private. It's only used so everyone's comfort settings work.", options: GENDERS },
   { key: "comfort", q: "Who would you like to meet?", note: "Private, and everyone gets the same choices. You'll only see groups that fit you, and they'll only see you if you fit them." },
@@ -499,6 +501,25 @@ const GLYPHS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   alert: '<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2h.01"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.8 5.8c3.4 3.4 3.4 9 0 12.4M18.2 5.8c-3.4 3.4-3.4 9 0 12.4"/>',
+  gamepad: '<path d="M7 8h10a4.5 4.5 0 0 1 4.3 5.8l-.9 3.2a2.3 2.3 0 0 1-3.9 1L14.2 16H9.8l-2.3 2a2.3 2.3 0 0 1-3.9-1l-.9-3.2A4.5 4.5 0 0 1 7 8z"/><path d="M8 10.8v3.4M6.3 12.5h3.4"/><path d="M15.5 11.5h.01M17.5 13.5h.01" stroke-width="2.8"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.9 2-2 0-1.5-1.5-1.9-1.5-3.4 0-1.1.9-2 2-2H17a4 4 0 0 0 4-4C21 5.8 17 3 12 3z"/><path d="M7.5 11.5h.01M9.5 7.5h.01M14.5 7h.01" stroke-width="2.8"/>',
+  film: '<rect x="3" y="9.5" width="18" height="10.5" rx="2"/><path d="M3.2 9.4 4.6 5l15.6 1.8-.7 2.6M8.3 5.4l2 3.6M13.6 6l2 3.4"/>',
+  tree: '<path d="M12 3 5.5 12.5h3.8L6 17.5h12l-3.3-5h3.8z"/><path d="M12 17.5V21"/>',
+  dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  hanger: '<path d="M10 5.8a2 2 0 1 1 2 2c-.6 0-.9.5-.9 1L3.6 15.3a1.4 1.4 0 0 0 .9 2.5h15a1.4 1.4 0 0 0 .9-2.5L12 9.3"/>',
+  laptop: '<rect x="4.5" y="5" width="15" height="10.5" rx="2"/><path d="M2.5 19h19"/>',
+  masks: '<path d="M3.5 5c3 1.3 7 1.3 10 0v6a5 5 0 0 1-10 0z"/><path d="M6.6 9h.01M10.4 9h.01" stroke-width="2.6"/><path d="M6.8 12.4c1.2.9 2.2.9 3.4 0"/><path d="M13.5 9.6c2.3.7 4.6.5 7-.6v5.5a5 5 0 0 1-8.3 3.8"/>',
+  leaf: '<path d="M5 19C5 10.5 10 5.5 20 4.5c0 9-5 14.5-13.5 14.5"/><path d="M5 19c3-4.2 6.2-7 10-9"/>',
+  sprout: '<path d="M12 21v-8.5"/><path d="M12 12.5C12 8.6 9.3 6.5 5 6.5c0 3.9 2.8 6 7 6zM12 10.5c0-3.9 2.7-6 7-6 0 3.9-2.8 6-7 6z"/>',
+  wheat: '<path d="M12 21V7"/><path d="M12 7c-1.8-1-2.3-2.7-1.8-4.5 1.8 1 2.3 2.7 1.8 4.5zM12 7c1.8-1 2.3-2.7 1.8-4.5-1.8 1-2.3 2.7-1.8 4.5zM12 12c-2.4-.4-3.4-2.2-3.4-4.2 2.4.4 3.4 2.2 3.4 4.2zM12 12c2.4-.4 3.4-2.2 3.4-4.2-2.4.4-3.4 2.2-3.4 4.2zM12 17c-2.4-.4-3.4-2.2-3.4-4.2 2.4.4 3.4 2.2 3.4 4.2zM12 17c2.4-.4 3.4-2.2 3.4-4.2-2.4.4-3.4 2.2-3.4 4.2z"/>',
+  access: '<circle cx="11.5" cy="4.5" r="1.8"/><path d="M11.5 7.5v6h4.8l2.4 5"/><path d="M11.5 10.5h4.5"/><path d="M8.6 10.6a5.4 5.4 0 1 0 6.8 7.4"/>',
+  speech: '<path d="M4 5h16v10.5h-9.5L6 19.5v-4H4z"/>',
+  headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6.5" rx="2"/><rect x="16" y="14" width="4.5" height="6.5" rx="2"/>',
+  map: '<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
 };
 const ic = (name, px = 20, w = 2) => `<svg class="ico" viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${GLYPHS[name]}</svg>`;
 // Empty seats, and people in seats, for group cards and the countdown.
@@ -620,12 +641,12 @@ function personRow(m, t) {
   return `<div class="person">
     <span class="em">${face(m.emoji, 44)}</span>
     <div style="flex:1;min-width:0">
-      <b>${esc(m.name)}</b>${m.verified ? ` <span class="badge">✓ Verified</span>` : ""}${t && m.id === t.hostId && !t.group ? ` <span class="muted">· host</span>` : ""}${m.id === uid ? ` <span class="muted">· you</span>` : ""}
+      <b>${esc(m.name)}</b>${m.verified ? ` <span class="badge">${ic("check", 11, 3)} Verified</span>` : ""}${t && m.id === t.hostId && !t.group ? ` <span class="muted">· host</span>` : ""}${m.id === uid ? ` <span class="muted">· you</span>` : ""}
       <div class="muted">${esc(m.archetype)}${m.tags.length ? " · " + m.tags.map(esc).join(" · ") : ""}</div>
-      ${m.interests.length ? `<div>${m.interests.map((i) => `<span class="pill">${esc(interestLabel(i))}</span>`).join("")}</div>` : ""}
+      ${m.interests.length ? `<div>${m.interests.map(interestPill).join("")}</div>` : ""}
       ${shared.length ? `<div class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</div>` : ""}
     </div>
-    ${showHere ? `<span class="muted" style="white-space:nowrap">${m.here ? "✓ Here" : "On the way"}</span>` : ""}
+    ${showHere ? `<span class="muted" style="white-space:nowrap">${m.here ? `${ic("check", 13, 3)} Here` : "On the way"}</span>` : ""}
   </div>`;
 }
 function chatHtml(t, empty) {
@@ -681,7 +702,7 @@ function render() {
 }
 
 function page(content, opts = {}) {
-  const m = me() || { emoji: "🙂" };
+  const m = me() || { emoji: "" };
   const type = ARCHETYPES[profile?.archetype] || ARCHETYPES.easygoing;
   const f = $(`
     <header class="hdr">
@@ -689,7 +710,7 @@ function page(content, opts = {}) {
       ${opts.title ? `<span class="ctitle">${esc(opts.title)}</span>` : ""}
       ${opts.right === "new" ? `<button class="btn sm pink" id="hnew">${ic("plus", 16, 2.6)} New plan</button>`
         : opts.right === "none" || opts.back ? `<span style="width:44px"></span>`
-        : `<button class="avbtn tex ${cardFor(type)}" id="hprof" aria-label="Profile">${face(m.emoji, 34)}${profile?.verified ? `<span class="tick">✓</span>` : ""}</button>`}
+        : `<button class="avbtn tex ${cardFor(type)}" id="hprof" aria-label="Profile">${face(m.emoji, 34)}${profile?.verified ? `<span class="tick">${ic("check", 10, 3)}</span>` : ""}</button>`}
     </header>
     <main class="scroll"></main>`);
   f.querySelector(".scroll").append(content);
@@ -811,7 +832,7 @@ function onboardView() {
   if (step === 2) {
     const CARDS = [
       { g: "g-night", h: `${esc(quiz.name)}, what kind of <em style="color:var(--lime)">friend</em> are you?`, p: "A one-minute quiz. No wrong answers.",
-        art: `<div class="crew">${["🌻", "🍜", "🧠", "🎧"].map((e) => face(e, 108)).join("")}</div>`, artBottom: true },
+        art: `<div class="crew">${["🌻", "🍜", "🧭", "🧠", "☕", "🎧"].map((e) => face(e, 84)).join("")}</div>`, artBottom: true },
       { g: "g-pink", h: `Get your <em style="color:var(--dark)">friend type</em>`, p: "You'll be one of six, like The Sunshine or The Foodie. It shows next to your name.", art: ic("smile", 64, 1.8) },
       { g: "g-lime", h: `See who you <em style="color:var(--dark)">click</em> with`, p: "Your answers help us put you with people you'll get along with.", art: ic("groups", 64, 1.8) },
       { g: "g-blue", h: `Some answers stay <em style="color:var(--lime)">private</em>`, p: "Nobody ever sees your gender or who you'd like to meet.", art: ic("lock", 64, 1.8) },
@@ -856,7 +877,7 @@ function onboardView() {
         <b>You click with</b>
         <p style="margin:4px 0 0">${type.meets}</p>
       </div>
-      ${a.interests.length ? `<div>${a.interests.map((i) => `<span class="pill">${esc(interestLabel(i))}</span>`).join(" ")}</div>` : ""}
+      ${a.interests.length ? `<div>${a.interests.map(interestPill).join(" ")}</div>` : ""}
       <p class="muted">Your friend type shows next to your name. You can change your answers anytime in your profile.</p>
       <div class="grow"></div>
       <div class="qnav"><button class="btn ghost" id="redo" style="flex:0 0 auto;width:auto;padding:16px 20px">Retake</button><button class="btn" id="go">Next: get verified</button></div>`, true);
@@ -888,7 +909,7 @@ function onboardView() {
 
   if (Q.key === "interests") {
     const f = ob(`${head}<p class="sub">${Q.note}</p>
-      <div class="chips">${INTERESTS.map(([k, l]) => `<button class="chip ${a.interests.includes(k) ? "on" : ""}" data-i="${k}">${l}</button>`).join("")}</div>
+      <div class="chips">${INTERESTS.map(([k, l, i]) => `<button class="chip ${a.interests.includes(k) ? "on" : ""}" data-i="${k}">${withIcon(l, i)}</button>`).join("")}</div>
       <div class="grow"></div>
       ${nav(a.interests.length ? `Next · ${a.interests.length} picked` : "Skip")}`, true);
     f.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
@@ -905,11 +926,11 @@ function onboardView() {
   if (Q.key === "extras") {
     const f = ob(`${head}<p class="sub">${Q.note}</p>
       <label class="lbl" style="margin-top:4px">Food</label>
-      <div class="chips">${DIETS.map(([k, l]) => `<button class="chip ${a.diet.includes(k) ? "on" : ""}" data-diet="${k}">${l}</button>`).join("")}</div>
+      <div class="chips">${DIETS.map(([k, l, i]) => `<button class="chip ${a.diet.includes(k) ? "on" : ""}" data-diet="${k}">${withIcon(l, i)}</button>`).join("")}</div>
       <label class="lbl">Budget</label>
       <div class="chips">${BUDGETS.map(([k, l]) => `<button class="chip ${a.budget === k ? "on" : ""}" data-budget="${k}">${l}</button>`).join("")}</div>
       <label class="lbl">Getting there</label>
-      <div class="chips"><button class="chip ${a.access ? "on" : ""}" data-access>♿ I need an accessible spot</button></div>
+      <div class="chips"><button class="chip ${a.access ? "on" : ""}" data-access>${ic("access", 17)} I need an accessible spot</button></div>
       <div class="grow"></div>
       ${nav(a.diet.length || a.budget || a.access ? "Next" : "Skip")}`, true);
     f.querySelectorAll("[data-diet]").forEach((b) => b.onclick = () => { const k = b.dataset.diet; a.diet = a.diet.includes(k) ? a.diet.filter((d) => d !== k) : [...a.diet, k]; render(); });
@@ -940,7 +961,7 @@ function onboardView() {
     : Q.note;
   const f = ob(`${head}
     ${note ? `<p class="sub">${note}</p>` : ""}
-    <div class="options">${options.map(([k, l]) => `<button class="opt ${a[Q.key] === k ? "on" : ""}" data-a="${k}"><span>${l}</span><span class="check">${ic("check", 14, 3)}</span></button>`).join("")}</div>
+    <div class="options">${options.map(([k, l, i]) => `<button class="opt ${a[Q.key] === k ? "on" : ""}" data-a="${k}"><span>${withIcon(l, i)}</span><span class="check">${ic("check", 14, 3)}</span></button>`).join("")}</div>
     <div class="grow"></div>
     ${nav()}`, true);
   f.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => {
@@ -960,7 +981,7 @@ function verifyView() {
     <div class="poster tex g-lime" style="text-align:center;margin-top:6px">
       <div style="color:var(--dark);margin-bottom:4px">${ic("id", 56, 1.8)}</div>
       <h1 class="huge" style="font-size:52px">Get <em style="color:#1b1f7a">verified</em></h1>
-      <p style="max-width:none">Verified KU students get a ✓ next to their name, so your group knows you're real.</p>
+      <p style="max-width:none">Verified KU students get a Verified check next to their name, so your group knows you're real.</p>
     </div>
     <label class="lbl" style="margin-top:0">KU email</label>
     <input id="vemail" type="email" value="${esc(profile.email || "")}" placeholder="you@ku.edu">
@@ -980,7 +1001,7 @@ function verifyView() {
     if (!/^[^@\s]+@ku\.edu$/i.test(email)) return toast("Use your @ku.edu email");
     if (!verify.photo) return toast("Add a photo of your student ID");
     verify.checking = true; render();
-    setTimeout(() => { saveProfile({ ...profile, email, verified: true }); toast("You're verified ✓"); done(); }, 1400);
+    setTimeout(() => { saveProfile({ ...profile, email, verified: true }); toast("You're verified"); done(); }, 1400);
   };
   f.querySelector("#vskip").onclick = done;
   return f;
@@ -1081,7 +1102,7 @@ function planCard(t, nomatch) {
         ${shared.length ? `<div><span class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</span></div>` : ""}
         <div class="row" style="margin-top:10px">
           <div class="chairs">${t.members.map((m) => inSeat(m.emoji)).join("")}${seats(t.chairs - t.members.length)}</div>
-          ${going ? `<span class="status" style="flex:none;padding:9px 13px;font-size:14px">✓ Going</span>` : `<button class="btn sm" style="flex:none" data-join ${full || nomatch ? "disabled" : ""}>${full ? "Full" : nomatch ? "Not a match" : "I'm in"}</button>`}
+          ${going ? `<span class="status" style="flex:none;padding:9px 13px;font-size:14px">${ic("check", 13, 3)} Going</span>` : `<button class="btn sm" style="flex:none" data-join ${full || nomatch ? "disabled" : ""}>${full ? "Full" : nomatch ? "Not a match" : "I'm in"}</button>`}
         </div>
         ${nomatch ? `<div class="why">${WHY}</div>` : ""}
       </div>
@@ -1132,13 +1153,13 @@ function detailView() {
     </div>
     <div class="list">
       <div class="li"><span class="ic" style="background:var(--soft)">${ic("calendar", 20)}</span><span class="tx"><b>${whenText(t)}</b><span class="muted">${Math.round((t.endsAt - t.startsAt) / 60000)} min</span></span></div>
-      <div class="li"><span class="ic" style="background:var(--soft)">${ic("pin", 20)}</span><span class="tx"><b>${esc(t.spot)} <span class="badge">✓ Public place</span></b>${t.hint ? `<span class="muted">${esc(t.hint)}</span>` : ""}</span></div>
+      <div class="li"><span class="ic" style="background:var(--soft)">${ic("pin", 20)}</span><span class="tx"><b>${esc(t.spot)} <span class="badge">${ic("check", 11, 3)} Public place</span></b>${t.hint ? `<span class="muted">${esc(t.hint)}</span>` : ""}</span></div>
     </div>
     <div class="sec">${t.members.length} going · ${t.chairs - t.members.length === 1 ? "1 spot" : `${t.chairs - t.members.length} spots`} left</div>
     <div class="card" style="margin-top:0">${t.members.map((m) => personRow(m, t)).join("")}</div>
     <div class="row">
       ${going
-        ? `${started ? `<button class="btn go" id="here" ${meHere ? "disabled" : ""}>${meHere ? "✓ You're here" : "I'm here"}</button>` : `<span class="status">✓ You're going</span>`}<button class="btn ghost" id="leave">Can't make it</button>`
+        ? `${started ? `<button class="btn go" id="here" ${meHere ? "disabled" : ""}>${meHere ? `${ic("check", 16, 3)} You're here` : "I'm here"}</button>` : `<span class="status">${ic("check", 15, 3)} You're going</span>`}<button class="btn ghost" id="leave">Can't make it</button>`
         : notMatch(t) ? `<p class="muted" style="text-align:center">${WHY}</p>`
         : `<button class="btn pink" id="join" ${t.members.length >= t.chairs ? "disabled" : ""}>${t.members.length >= t.chairs ? "Full" : "I'm in"}</button>`}
     </div>
@@ -1200,10 +1221,10 @@ const withFloor = () => [draft.floor, draft.hint.trim()].filter(Boolean).join(" 
 function placeField(placeholder) {
   return `<div class="place">
       <input id="place" maxlength="60" placeholder="${placeholder}" autocomplete="off" value="${esc(draft.place)}">
-      <span class="pstate" id="pstate">${draft.placeOk ? `<span style="color:var(--go)">✓</span>` : ""}</span>
+      <span class="pstate" id="pstate">${draft.placeOk ? `<span style="color:var(--go)">${ic("check", 18, 3)}</span>` : ""}</span>
       <div class="sugg hidden" id="sugg"></div>
     </div>
-    <p class="pmsg ${draft.placeOk ? "ok" : "wait"}" id="pmsg">${draft.placeOk ? "✓ Verified public place" : "Type a restaurant, venue, library or park. We check that it's public."}</p>`;
+    <p class="pmsg ${draft.placeOk ? "ok" : "wait"}" id="pmsg">${draft.placeOk ? "Verified public place" : "Type a restaurant, venue, library or park. We check that it's public."}</p>`;
 }
 function wirePlace(f, onChange) {
   const input = f.querySelector("#place"), sugg = f.querySelector("#sugg"), pstate = f.querySelector("#pstate"), pmsg = f.querySelector("#pmsg");
@@ -1229,10 +1250,10 @@ function wirePlace(f, onChange) {
     setTimeout(() => {
       if (id !== run) return;
       const match = findPlace(text);
-      if (match) { input.value = match; draft.place = match; draft.placeOk = true; setMsg("ok", "✓ Verified public place", `<span style="color:var(--go)">✓</span>`); }
+      if (match) { input.value = match; draft.place = match; draft.placeOk = true; setMsg("ok", "Verified public place", `<span style="color:var(--go)">${ic("check", 18, 3)}</span>`); }
       else if (severalPlaces(text)) { setMsg("bad", "There's more than one. Pick which one from the list.", `<span style="color:var(--danger)">?</span>`); suggest(); sugg.classList.remove("hidden"); }
-      else if (PRIVATE.test(text)) setMsg("bad", "That looks like a private place, like a dorm room or a home. For safety, meetups have to be somewhere public.", `<span style="color:var(--danger)">✕</span>`);
-      else setMsg("bad", "We couldn't verify that place. Try a public spot like a restaurant, venue, library or park.", `<span style="color:var(--danger)">✕</span>`);
+      else if (PRIVATE.test(text)) setMsg("bad", "That looks like a private place, like a dorm room or a home. For safety, meetups have to be somewhere public.", `<span style="color:var(--danger)">${ic("x", 18, 3)}</span>`);
+      else setMsg("bad", "We couldn't verify that place. Try a public spot like a restaurant, venue, library or park.", `<span style="color:var(--danger)">${ic("x", 18, 3)}</span>`);
       onChange();
     }, 900);
   };
@@ -1388,7 +1409,7 @@ function waitInfo(mode) {
 }
 function waitingView(mode) {
   const { size, found, left, mmss, msg } = waitInfo(mode);
-  const myEmoji = me()?.emoji || "🙂";
+  const myEmoji = me()?.emoji || "";
   const slots = Array.from({ length: size }, (_, i) =>
     i === 0 ? `<span class="slot me">${face(myEmoji, 30)}</span>`
     : i < found ? `<span class="slot found ${i >= foundBefore ? "pop" : ""}">${ic("person", 20)}</span>`
@@ -1441,7 +1462,7 @@ function tableView(t) {
       ${t.chairs > t.members.length ? `<div class="chairs" style="margin-top:8px">${seats(t.chairs - t.members.length)}<span class="muted" style="margin-left:6px">${t.chairs - t.members.length} open</span></div>` : ""}
     </div>
     <div class="row">
-      <button class="btn go" id="here" ${meHere ? "disabled" : ""}>${meHere ? "✓ You're here" : "I'm here"}</button>
+      <button class="btn go" id="here" ${meHere ? "disabled" : ""}>${meHere ? `${ic("check", 16, 3)} You're here` : "I'm here"}</button>
       <button class="btn ghost" id="leave">Leave</button>
     </div>
     <div class="sec">Group chat</div>
@@ -1468,7 +1489,7 @@ function profileView() {
       <div style="font-size:72px;line-height:1.1">${face(type.emoji, 180, "margin:-8px 0 6px")}</div>
       <h1 class="huge" style="font-size:58px">${esc(store.get("name"))}</h1>
       <p style="max-width:none;margin-top:6px">${type.label} · ${type.about}</p>
-      ${profile.verified ? `<span class="tag" style="background:var(--lime);color:var(--dark);margin-top:10px">✓ Verified KU student</span>` : ""}
+      ${profile.verified ? `<span class="tag" style="background:var(--lime);color:var(--dark);margin-top:10px">${ic("check", 13, 3)} Verified KU student</span>` : ""}
     </div>
     <div class="card" style="margin-top:0"><b>You click with</b><p style="margin:4px 0 0">${type.meets}</p></div>
 
@@ -1486,12 +1507,12 @@ function profileView() {
     <div class="sec">Account</div>
     <div class="list">
       <div class="li"><span class="ic" style="background:var(--soft)">${ic("mail", 20)}</span><span class="tx"><b>KU email</b><span class="muted">${esc(profile.email || "Not added")}</span></span></div>
-      <button class="li" id="verify"><span class="ic" style="background:var(--soft)">${ic("id", 20)}</span><span class="tx"><b>Student ID</b><span class="muted">${profile.verified ? "Verified" : "Not verified yet"}</span></span>${profile.verified ? `<span class="badge">✓</span>` : `<span class="btn sm pink" style="flex:none">Verify</span>`}</button>
+      <button class="li" id="verify"><span class="ic" style="background:var(--soft)">${ic("id", 20)}</span><span class="tx"><b>Student ID</b><span class="muted">${profile.verified ? "Verified" : "Not verified yet"}</span></span>${profile.verified ? `<span class="badge">${ic("check", 11, 3)} Verified</span>` : `<span class="btn sm pink" style="flex:none">Verify</span>`}</button>
     </div>
-    <p class="muted" style="margin:6px 4px">Your email and ID are private. Others only see the ✓.</p>
+    <p class="muted" style="margin:6px 4px">Your email and ID are private. Others only see the Verified check.</p>
 
     <div class="sec">Interests</div>
-    <div class="chips">${INTERESTS.map(([k, l]) => `<button class="chip ${s.interests.includes(k) ? "on" : ""}" data-i="${k}">${l}</button>`).join("")}</div>
+    <div class="chips">${INTERESTS.map(([k, l, i]) => `<button class="chip ${s.interests.includes(k) ? "on" : ""}" data-i="${k}">${withIcon(l, i)}</button>`).join("")}</div>
 
     <div class="sec">Who you'd like to meet</div>
     <div class="card" style="margin-top:0">
@@ -1508,11 +1529,11 @@ function profileView() {
       <label class="lbl" style="margin-top:0" for="smin">How long you like to hang out with new people</label>
       <select id="smin">${TIMES.map(([m, l]) => `<option value="${m}" ${m === s.minutes ? "selected" : ""}>${l}</option>`).join("")}</select>
       <label class="lbl">Food</label>
-      <div class="chips">${DIETS.map(([k, l]) => `<button class="chip ${s.diet.includes(k) ? "on" : ""}" data-diet="${k}">${l}</button>`).join("")}</div>
+      <div class="chips">${DIETS.map(([k, l, i]) => `<button class="chip ${s.diet.includes(k) ? "on" : ""}" data-diet="${k}">${withIcon(l, i)}</button>`).join("")}</div>
       <label class="lbl">Budget</label>
       <div class="chips">${BUDGETS.map(([k, l]) => `<button class="chip ${s.budget === k ? "on" : ""}" data-budget="${k}">${l}</button>`).join("")}</div>
       <label class="lbl">Getting there</label>
-      <div class="chips"><button class="chip ${s.access ? "on" : ""}" data-access>♿ I need an accessible spot</button></div>
+      <div class="chips"><button class="chip ${s.access ? "on" : ""}" data-access>${ic("access", 17)} I need an accessible spot</button></div>
     </div>
 
     <button class="btn pink" id="save" ${changed ? "" : "disabled"}>${changed ? "Save changes" : "All changes saved"}</button>
@@ -1542,7 +1563,7 @@ function profileView() {
     keepMin();
     saveProfile({ ...profile, ...s });
     edits = null;
-    toast("Saved ✓");
+    toast("Saved");
     rerender();
   };
   f.querySelector("#retake").onclick = () => {
