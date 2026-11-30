@@ -94,6 +94,8 @@
   .scroll::-webkit-scrollbar { display: none; }
   .display { font-family: var(--display); font-weight: 400; letter-spacing: -.01em; }
   .largetitle { font: 400 46px/.95 var(--display); letter-spacing: -.015em; margin: 4px 0 8px; }
+  /* Home heading: a touch smaller and tighter so "what are you up for?" stays on one line in Londrina. */
+  .largetitle.hello { font-size: 44px; letter-spacing: -.02em; }
   /* Londrina has no italic, so highlighted words stay upright and keep just their color. */
   .largetitle em, .ob h1 em, .display em { font-style: normal; color: var(--pink); }
   h1 em, h3 em, .sec em { font-style: normal; }
@@ -1179,7 +1181,7 @@ function homeView() {
   // Few people on, nothing open: say so, and offer a way to bring people in.
   const quiet = mode !== "solo" && !t && !q && state.online.length <= 2 && !state.tables.some((x) => !x.group && x.members.length < x.chairs);
   const f = $(`
-    <h1 class="largetitle">Hi <em>${esc(store.get("name"))}</em>,<br>what are you up for?</h1>
+    <h1 class="largetitle hello">Hi <em>${esc(store.get("name"))}</em>,<br>what are you up for?</h1>
     <p class="sub"><span class="live" style="font-weight:700"><span class="dot" ${mode === "solo" ? 'style="background:var(--yellow)"' : ""}></span>${mode === "solo" ? "Practice mode · everyone else is pretend" : state.online.length === 1 ? "Just you online right now" : `${state.online.length} people online right now`}</span></p>
     ${quiet ? `<div class="card quiet">
       <b>It's quiet right now</b>
