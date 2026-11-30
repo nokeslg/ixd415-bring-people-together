@@ -1,5 +1,5 @@
 {
-  "name": "open-seat-madi-v4",
+  "name": "side-quest",
   "private": true,
   "scripts": {
     "dev": "wrangler dev --port 8788",
