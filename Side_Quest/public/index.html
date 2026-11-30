@@ -322,8 +322,7 @@
   .avbtn .tick { transform: rotate(-8deg); }
   .hero .big { transform: rotate(-14deg); }
 
-  /* A quick pen underline under the word that matters */
-  .largetitle em:last-child { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'><path d='M3 6.5 C 22 3, 40 8.5, 62 5 S 98 3.5, 117 6' fill='none' stroke='%23f6f0e6' stroke-opacity='.8' stroke-width='2.2' stroke-linecap='round'/></svg>") no-repeat 0 100% / 100% 7px; padding: 0 2px 3px; margin: 0 -2px; }
+  /* No underlines under heading words (Nov 30: the team found them unnecessary). */
   .largetitle { margin-bottom: 12px; }
 
   /* Hand-drawn dividers in lists */
@@ -403,6 +402,51 @@
     100% { transform: none; }
   }
   @media (prefers-reduced-motion: reduce) { .hop { animation: none; } }
+
+  /* ---------- Home, Nov 30 Figma treatment ---------- */
+  /* Spin: night card with Sunshine waving, a hand-drawn die and a little wave */
+  .spin { display: flex; flex-direction: column; gap: 8px; position: relative; width: 100%; min-height: 140px; margin-top: 16px; padding: 20.59px 20px 21.61px; border-radius: 26px; text-align: left; color: #fff; overflow: hidden;
+    background: radial-gradient(453.49px 146.93px at 271.2px 29.44px, rgba(139,92,246,.5) 0 15%, rgba(139,92,246,0) 55%),
+                radial-gradient(510.18px 165.29px at 33.9px 132.48px, rgba(255,79,154,.45) 0 10%, rgba(255,79,154,0) 45%),
+                linear-gradient(173.27deg, #241b3a, #17121f); }
+  .spin b { font: 400 52px/46.8px var(--display); position: relative; z-index: 1; }
+  .spin .s { font-size: 15px; line-height: 21px; font-weight: 700; width: 145.3px; position: relative; z-index: 1; }
+  .spin .art { position: absolute; inset: 0; pointer-events: none; }
+  /* Placed from Figma's render of the Spin card: the cross spans x 194–317, y 12–133 there. */
+  .spin .mascot-spin { position: absolute; left: 156.7px; top: -12.4px; width: 198.1px; height: 198.1px; max-width: none; transform: scaleX(-1); }
+  .spin .wave { position: absolute; left: 174.53px; top: 84.63px; transform: scaleX(-1); }
+  .spin .dice { position: absolute; left: calc(125px + (63.713px - 55.5979px) / 2); top: calc(16.32px + (63.713px - 55.5979px) / 2); transform: rotate(170.87deg) scaleY(-1); }
+
+  /* Start a group / Join a group */
+  .tiles { gap: 10px; }
+  .tiles .tile { min-height: 150px; padding: 16px; gap: 3px; border-radius: 26px; }
+  .tiles .tile b { font: 400 30px/28.5px var(--display); }
+  .tiles .tile span.s { font-size: 13px; line-height: 18.2px; font-weight: 700; white-space: nowrap; }
+  .tiles .tile .big { position: absolute; top: 14px; right: 14px; }
+  .tiles .tile .plusart { top: 17.7px; right: 17.4px; }
+
+  /* Open groups: swipe sideways, one card at a time */
+  .gcarousel { display: flex; gap: 11px; overflow-x: auto; margin: 16px -18px 0; padding: 0 18px; scroll-snap-type: x mandatory; scroll-padding: 0 18px; scrollbar-width: none; }
+  .gcarousel::-webkit-scrollbar { display: none; }
+  .gcarousel > * { flex: none; width: 322px; margin: 0; scroll-snap-align: start; }
+  .gcard { display: flex; flex-direction: column; gap: 4px; position: relative; overflow: hidden; background: #16141a; border: 1px solid #2a2730; border-radius: 26px; padding: 16px; }
+  .gcard > .row:first-child { margin: 0; }
+  .gcard .muted { font-size: 14px; line-height: 19.6px; }
+  .gcard > .row .muted { font-weight: 700; }
+  .gcard h3 { font: 400 28px/28px var(--display); margin: 0; padding-top: 6px; color: var(--ink); }
+  .gcard .tag { background: #2a2730; color: #f6f0e6; gap: 4px; padding: 5px 10px; border-radius: 9px 8.5px 8px 8.5px; transform: rotate(-2deg); }
+  .gcard .common { background: #2a2730; color: #fff; font-size: 12.5px; line-height: 17.5px; padding: 3px 9px; margin: 0; border-radius: 9px 8.5px 8px 8.5px; transform: rotate(-1deg); }
+  .gcard .grow-row { display: flex; align-items: center; gap: 10px; padding: 6.46px 0 0 75px; min-height: 44px; }
+  .gcard .grow-row .chairs { flex: 1; gap: 7px; }
+  .gcard .host { position: absolute; left: 16px; bottom: -14px; line-height: 0; }
+  .gcard .sat { width: 28px; height: 28px; display: grid; place-items: center; background: #221f28; border-radius: 20.44px 7.56px 20.72px 7.28px; overflow: hidden; flex: none; }
+  .gcard .seat { border: 1px dashed #f6f0e6; border-radius: 30px; opacity: .45; }
+  .gcard .join { width: 101px; padding: 9px 15px; border-radius: 30px 26px 28px 25px; }
+  .gcard.nomatch .why { margin-top: 6px; }
+  .dots { display: flex; justify-content: center; gap: 4px; margin: 8px 0 0; }
+  .dots button { width: 24px; height: 24px; display: grid; place-items: center; }
+  .dots i { display: block; width: 8px; height: 8px; border-radius: 50px; background: #fff; transition: width .2s; }
+  .dots .on i { width: 22px; border-radius: 99px; background: var(--lime); }
 </style>
 </head>
 <body>
@@ -787,6 +831,7 @@ function render() {
   const screen = document.getElementById("screen");
   const oldScroll = screen.querySelector(".scroll, .ob");
   const y = oldScroll ? oldScroll.scrollTop : 0;
+  const x = screen.querySelector("#now")?.scrollLeft || 0; // the open-groups swipe row
   screen.replaceChildren();
   if (!uid || !profile) { screen.append(onboardView()); return; }
   if (!state) return screen.append($(`<div class="ob" style="align-items:center;justify-content:center;gap:14px"><span class="spinner" style="width:28px;height:28px"></span><p class="muted" style="margin:0">Connecting…</p></div>`));
@@ -808,6 +853,8 @@ function render() {
   else if (sheet) screen.append(sheetView());
   const s = screen.querySelector(".scroll");
   if (s && keepScroll) s.scrollTop = y;
+  const row = screen.querySelector("#now");
+  if (row && keepScroll) { row.scrollLeft = x; row._mark?.(); }
 }
 
 function page(content, opts = {}) {
@@ -1174,6 +1221,7 @@ function verifyView() {
 
 // ---------- Home ----------
 function homeView() {
+  filter = "all";
   const now = state.tables.filter((t) => !t.planned && !t.group && state.fits.includes(t.id) && !t.members.some((m) => m.id === uid) && (filter === "all" || t.mode === filter));
   const soon = state.tables.filter((t) => t.planned && state.fits.includes(t.id) && (filter === "all" || t.mode === filter)).sort((a, b) => a.startsAt - b.startsAt).slice(0, 5);
   const waiting = Object.values(state.queues).reduce((n, q) => n + q.length, 0);
@@ -1182,7 +1230,6 @@ function homeView() {
   const quiet = mode !== "solo" && !t && !q && state.online.length <= 2 && !state.tables.some((x) => !x.group && x.members.length < x.chairs);
   const f = $(`
     <h1 class="largetitle hello">Hi <em>${esc(store.get("name"))}</em>,<br>what are you up for?</h1>
-    <p class="sub"><span class="live" style="font-weight:700"><span class="dot" ${mode === "solo" ? 'style="background:var(--yellow)"' : ""}></span>${mode === "solo" ? "Practice mode · everyone else is pretend" : state.online.length === 1 ? "Just you online right now" : `${state.online.length} people online right now`}</span></p>
     ${quiet ? `<div class="card quiet">
       <b>It's quiet right now</b>
       <p class="muted" style="margin:4px 0 12px">Side Quest works best with a few people on at once. Send the link to a friend, or try practice mode to see how it all works.</p>
@@ -1190,36 +1237,49 @@ function homeView() {
     </div>` : ""}
     ${!quiet && !profile.verified && !store.get("vnudge") ? `<div class="card nudge"><span class="ic tex g-lime">${ic("id", 20)}</span><span style="flex:1"><b>Get verified</b><span class="muted" style="display:block">Optional. Add your student ID so groups know you're real.</span></span><button class="btn sm pink" id="vnow" style="flex:none">Verify</button><button class="x" id="vno" aria-label="Not now">${ic("x", 16, 2.4)}</button></div>` : ""}
     ${t || q ? `<button class="inbanner tex g-night" id="mine"><span class="dot"></span><span style="flex:1"><b>${t ? `You're in a group at ${esc(t.spot)}` : "Finding your group…"}</b><br><span style="font-size:14px">Tap to open</span></span><span>›</span></button>` : ""}
-    <div class="chips scrollx">
-      <button class="chip ${filter === "all" ? "on" : ""}" data-f="all">Everything</button>
-      ${modes().map((k) => `<button class="chip ${filter === k ? "on" : ""}" data-f="${k}">${ic(k, 16)} ${act(k).label}</button>`).join("")}
-    </div>
-    <button class="hero tex g-pink" id="spin">
-      <b>Spin</b><span class="s">Jump into an open group now</span><span class="big">${ic("dice", 72, 1.8)}</span>
+    <button class="spin tex" id="spin">
+      <span class="art" aria-hidden="true">
+        <img class="dice" src="art/spin-dice.svg" alt="" width="55.5979" height="55.5978">
+        <img class="mascot-spin" src="art/spin-sunshine.webp" alt="">
+        <img class="wave" src="art/spin-wave.svg" alt="" width="18.0899" height="14.26">
+      </span>
+      <b>Spin</b><span class="s">Jump into an open group now</span>
     </button>
     <div class="tiles">
-      <button class="tile tex g-lime" id="open"><span class="big">${ic("seat", 34)}</span><b>Start a group</b><span class="s">Pick the spot, people join you</span></button>
-      <button class="tile tex g-blue" id="group"><span class="big">${ic("groups", 34)}</span><b>Random group</b><span class="s">${waiting ? `${waiting} waiting now` : "We'll match you up"}</span></button>
+      <button class="tile tex g-lime" id="open"><img class="big plusart" src="art/tile-plus.svg" alt="" width="26.2644" height="26.2644"><b>Start a<br>group</b><span class="s">Pick the spot,<br>people join you</span></button>
+      <button class="tile tex g-blue" id="browse"><img class="big" src="art/tile-groups.svg" alt="" width="34" height="34"><b>Join a<br>group</b><span class="s">Browse active groups</span></button>
     </div>
-    <div class="sec">Happening <em style="color:var(--pink);margin-right:auto;padding-left:6px">now</em></div>
-    <div id="now"></div>
+    <div class="gcarousel" id="now"></div>
+    <div class="dots" id="dots"></div>
     <div class="sec">Coming <em style="color:var(--violet);margin-right:auto;padding-left:6px">up</em> <button id="allplans">See all</button></div>
     <div id="soon"></div>`);
   f.querySelector("#mine")?.addEventListener("click", () => { tab = "groups"; render(); });
-  f.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filter = b.dataset.f; render(); });
   f.querySelector("#spin").onclick = () => startSpin();
   f.querySelector("#invite")?.addEventListener("click", invite);
   f.querySelector("#practice")?.addEventListener("click", () => setMode("solo"));
   f.querySelector("#vnow")?.addEventListener("click", () => { sub = "verify"; afterVerify = "home"; render(); });
   f.querySelector("#vno")?.addEventListener("click", () => { store.set("vnudge", "1"); render(); });
   f.querySelector("#open").onclick = () => startForm("open", filter === "all" ? "food" : filter);
-  f.querySelector("#group").onclick = () => startForm("group", filter === "all" || filter === "event" ? "food" : filter);
+  f.querySelector("#browse").onclick = () => document.getElementById("now")?.scrollIntoView({ block: "center" });
   f.querySelector("#allplans").onclick = () => { tab = "plans"; render(); };
   const nowEl = f.querySelector("#now");
   const hiddenNow = state.tables.filter((t) => !t.planned && notMatch(t) && (filter === "all" || t.mode === filter));
-  if (!now.length) nowEl.append(emptyCard(`No open ${filter === "all" ? "" : act(filter).label.toLowerCase() + " "}groups that fit you right now.`, `${ic("seat", 18)} Start one`, () => startForm("open", filter === "all" ? "food" : filter)));
+  if (!now.length) nowEl.append(emptyCard(`No open groups that fit you right now.`, `${ic("seat", 18)} Start one`, () => startForm("open", "food")));
   now.forEach((x) => nowEl.append(groupCard(x)));
   hiddenNow.forEach((x) => nowEl.append(groupCard(x, true)));
+  // Swipe through open groups; the dots show which card you're on.
+  const cards = [...nowEl.children], dotsEl = f.querySelector("#dots");
+  if (cards.length > 1) {
+    dotsEl.innerHTML = cards.map((_, i) => `<button aria-label="Group ${i + 1} of ${cards.length}"><i></i></button>`).join("");
+    const mark = () => {
+      const i = Math.round(nowEl.scrollLeft / Math.max(1, cards[0].offsetWidth + 11));
+      [...dotsEl.children].forEach((d, j) => d.classList.toggle("on", j === Math.min(i, cards.length - 1)));
+    };
+    [...dotsEl.children].forEach((d, i) => d.onclick = () => nowEl.scrollTo({ left: cards[i].offsetLeft - nowEl.offsetLeft - 18, behavior: "smooth" }));
+    nowEl.addEventListener("scroll", mark, { passive: true });
+    nowEl._mark = mark;
+    mark();
+  }
   // Plans scroll sideways when there are some; the empty card lines up with the rest.
   const soonEl = f.querySelector("#soon");
   if (!soon.length) soonEl.append(emptyCard("No plans yet. Know about something happening this week?", `${ic("calendar", 18)} Plan an outing`, () => startForm("plan", "event")));
@@ -1248,11 +1308,12 @@ function groupCard(t, nomatch) {
         <div class="muted" style="text-align:right;font-weight:700">${minsLeft(t)} min left</div>
       </div>
       <h3>${esc(t.spot)}</h3>
-      <div class="muted">${face(host.emoji, 22)} ${esc(host.name)}'s group · ${esc(t.topic)}</div>
-      ${shared.length ? `<div class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</div>` : ""}
-      <div class="row" style="margin-top:12px">
-        <div class="chairs">${t.members.map((m) => inSeat(m.emoji)).join("")}${seats(t.chairs - t.members.length)}</div>
-        <button class="btn sm pink" style="flex:none" ${full || nomatch ? "disabled" : ""}>${full ? "Full" : nomatch ? "Not a match" : "Join"}</button>
+      <div class="muted">${esc(host.name)}'s group · ${esc(t.topic)}</div>
+      ${shared.length ? `<div><span class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</span></div>` : ""}
+      <div class="grow-row">
+        <span class="host" aria-hidden="true">${face(host.emoji, 72)}</span>
+        <div class="chairs">${t.members.filter((m) => m !== host).map((m) => inSeat(m.emoji)).join("")}${seats(t.chairs - t.members.length)}</div>
+        <button class="btn sm pink join" style="flex:none" ${full || nomatch ? "disabled" : ""}>${full ? "Full" : nomatch ? "Not a match" : "Join"}</button>
       </div>
       ${nomatch ? `<div class="why">${WHY}</div>` : ""}
     </div>`);
