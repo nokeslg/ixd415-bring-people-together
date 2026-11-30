@@ -883,9 +883,9 @@ function tabbar() {
   const n = (myTable() || myQueue() ? 1 : 0) + myPlans().length;
   const item = (k, label) => `<button data-tab="${k}" class="${tab === k && !sub ? "on" : ""}">${ICONS[k]}${label}${k === "groups" && n ? `<span class="bdg">${n}</span>` : ""}</button>`;
   const f = $(`<nav class="tabbar">
-    ${item("home", "Home")}${item("plans", "Plans")}
+    ${item("home", "Home")}${item("groups", "Groups")}
     <button id="plus" aria-label="Meet up"><span class="plus tex g-pink">${ICONS.plus}</span></button>
-    ${item("groups", "Groups")}${item("profile", "Profile")}
+    ${item("plans", "Plans")}${item("profile", "Profile")}
   </nav>`);
   f.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { tab = b.dataset.tab; sub = null; edits = null; render(); });
   f.querySelector("#plus").onclick = () => { sheet = true; render(); };
@@ -1260,7 +1260,7 @@ function homeView() {
   f.querySelector("#vnow")?.addEventListener("click", () => { sub = "verify"; afterVerify = "home"; render(); });
   f.querySelector("#vno")?.addEventListener("click", () => { store.set("vnudge", "1"); render(); });
   f.querySelector("#open").onclick = () => startForm("open", filter === "all" ? "food" : filter);
-  f.querySelector("#browse").onclick = () => document.getElementById("now")?.scrollIntoView({ block: "center" });
+  f.querySelector("#browse").onclick = () => { tab = "groups"; sub = null; render(); };
   f.querySelector("#allplans").onclick = () => { tab = "plans"; render(); };
   const nowEl = f.querySelector("#now");
   const hiddenNow = state.tables.filter((t) => !t.planned && notMatch(t) && (filter === "all" || t.mode === filter));
@@ -1425,15 +1425,24 @@ function groupsView() {
   if (t) nowPart.append(tableView(t));
   else if (q) nowPart.append(waitingView(q));
   else {
+    // Not in a group yet: browse every open group, filtered like the Plans tab.
+    const pick = (x) => !x.planned && (filter === "all" || x.mode === filter);
+    const open = state.tables.filter((x) => pick(x) && !x.group && state.fits.includes(x.id));
+    const hidden = state.tables.filter((x) => pick(x) && notMatch(x));
     nowPart.append($(`
-      <h1 class="largetitle">My <em>groups</em></h1>
-      <div class="poster tex g-night" style="text-align:center">
-        <div style="color:var(--lime)">${ic("seat", 44, 1.8)}</div>
-        <h1 class="huge" style="font-size:40px">No group <em style="color:var(--pink)">yet</em></h1>
-        <p style="max-width:none">Spin, start a group or get matched. It only takes a minute.</p>
-        <button class="btn lime" id="meet" style="margin-top:16px">Meet up</button>
-      </div>`));
-    nowPart.querySelector("#meet").onclick = () => { sheet = true; render(); };
+      <h1 class="largetitle">Join a <em>group</em></h1>
+      <p class="sub">Open groups happening right now. Join one, or start your own.</p>
+      <div class="chips scrollx">
+        <button class="chip ${filter === "all" ? "on" : ""}" data-f="all">Everything</button>
+        ${modes().map((k) => `<button class="chip ${filter === k ? "on" : ""}" data-f="${k}">${ic(k, 16)} ${act(k).label}</button>`).join("")}
+      </div>
+      <div class="sec">Open groups</div>
+      <div id="opengroups"></div>`));
+    nowPart.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filter = b.dataset.f; render(); });
+    const list = nowPart.querySelector("#opengroups");
+    if (!open.length) list.append(emptyCard(`No open ${filter === "all" ? "" : act(filter).label.toLowerCase() + " "}groups that fit you right now.`, `${ic("seat", 18)} Start one`, () => startForm("open", filter === "all" || filter === "event" ? "food" : filter)));
+    open.forEach((x) => list.append(groupCard(x)));
+    hidden.forEach((x) => list.append(groupCard(x, true)));
   }
   const plansEl = f.querySelector("#plans");
   plans.forEach((p) => plansEl.append(planCard(p)));
