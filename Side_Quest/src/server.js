@@ -80,6 +80,8 @@ const BUDGETS = { cheap: "$", mid: "$$" };
 function fitsTogether(people) {
   return people.every((p) => {
     const others = people.filter((o) => o !== p);
+    // Someone you blocked (or who blocked you) is never put with you again.
+    if (others.some((o) => p.blocked?.has(o.id) || o.blocked?.has(p.id))) return false;
     const same = (o) => p.gender !== "unsaid" && o.gender === p.gender;
     if (p.comfort === "same") return others.every(same);
     if (p.comfort === "buddy") return others.length === 0 || others.some(same);
@@ -156,7 +158,7 @@ export class OpenSeat extends Server {
   // What others can see. Gender, comfort settings and email stay private.
   publicUser(u) {
     const tags = [...u.diet.map((d) => DIETS[d]), u.budget && BUDGETS[u.budget], u.access && "accessible spot"].filter(Boolean);
-    return { id: u.id, name: u.name, emoji: u.emoji, archetype: ARCHETYPES[u.archetype].label, verified: u.verified, interests: u.interests, tags };
+    return { id: u.id, name: u.name, emoji: u.emoji, archetype: ARCHETYPES[u.archetype].label, verified: u.verified, interests: u.interests, tags, look: u.look || "" };
   }
 
   canJoin(u, t) {
@@ -488,6 +490,19 @@ export class OpenSeat extends Server {
     unqueue: (u) => {
       this.unqueue(u);
     },
+    // What to look for when your group arrives ("red hoodie, by the windows").
+    look: (u, b) => {
+      u.look = clip(b.text, 60);
+    },
+    // Block someone: you're never matched again, and you leave anything you share with them.
+    block: (u, b) => {
+      const other = clip(b.id, 40);
+      if (!other || other === u.id) return;
+      u.blocked = u.blocked || new Set();
+      u.blocked.add(other);
+      for (const t of [...this.tables.values()]) if (t.members.includes(u.id) && t.members.includes(other)) this.leaveTable(u, t);
+      this.unqueue(u);
+    },
   };
 
   onMessage(conn, raw) {
@@ -518,6 +533,8 @@ export class OpenSeat extends Server {
       // Prototype only: the app marks you verified after the KU email and ID
       // step. A real version would check this on the server.
       u.verified = p.verified === true;
+      // People you've blocked (kept on your phone, sent each time you connect).
+      u.blocked = new Set((Array.isArray(p.blocked) ? p.blocked : []).map((x) => clip(x, 40)).filter(Boolean).slice(0, 200));
       this.users.set(uid, u);
       this.stats.uniqueUsers.add(uid);
       this.conns.set(conn.id, uid);

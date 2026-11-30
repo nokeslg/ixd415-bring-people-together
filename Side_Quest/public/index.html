@@ -376,6 +376,27 @@
   .fbcard h3 { font: 400 30px/1 var(--display); margin: 0 0 6px; }
   .fbcard p { margin: 0 0 14px; }
 
+  /* Pick your friend type */
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 14px; }
+  .tpick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; border-radius: var(--r-card); border: 1.5px solid var(--line); background: var(--card); font-weight: 700; font-size: 13px; position: relative; }
+  .tpick.on { border-color: var(--lime); background: color-mix(in srgb, var(--lime) 12%, var(--card)); }
+  /* Home: quiet state and the verify nudge */
+  .card.quiet { border-color: color-mix(in srgb, var(--lime) 40%, var(--line)); }
+  .card.nudge { display: flex; align-items: center; gap: 12px; }
+  .card.nudge .ic { width: 42px; height: 42px; border-radius: var(--r-blob); display: grid; place-items: center; flex: none; color: var(--dark); }
+  .x { width: 36px; height: 36px; display: grid; place-items: center; color: var(--muted); flex: none; margin-right: -6px; }
+  /* Spin preview */
+  .who { display: flex; flex-direction: column; gap: 8px; }
+  .whoone { display: flex; align-items: center; gap: 10px; }
+  .whoone > span:last-child { display: flex; flex-direction: column; line-height: 1.25; }
+  /* Finding each other, quick messages, block and report */
+  .look { font-size: 13px; font-weight: 700; color: var(--yellow); margin-top: 6px; }
+  .more { font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 8px 0 2px; }
+  .quick { margin: 8px -16px 0; padding: 6px 16px; }
+  .quick .chip { font-size: 13px; padding: 9px 13px; }
+  .alerts { width: 100%; margin: 12px 0 0; }
+  .lookf .send button { background: var(--lime); }
+
   /* Your friend type hops in when you get your result */
   .facei { display: inline-grid; place-items: center; vertical-align: middle; line-height: 0; }
   .hop { display: inline-block; animation: hop .75s cubic-bezier(.2, .9, .3, 1.2) both; transform-origin: 50% 100%; }
@@ -421,6 +442,10 @@ function face(emoji, px, extra = "") {
   const src = MASCOTS[emoji];
   if (src) return `<img class="mascot" src="${src}" alt="" style="width:${px}px;height:${px}px;${extra}">`;
   return `<span class="facei" style="width:${px}px;height:${px}px;${extra}">${ic(FACE_ICON[emoji] || "smile", Math.round(px * 0.62), px > 60 ? 1.5 : 2)}</span>`;
+}
+// All six friend types, to pick from when the quiz didn't get it quite right.
+function typeGrid(current) {
+  return `<div class="types">${Object.entries(ARCHETYPES).map(([k, t]) => `<button class="tpick ${k === current ? "on" : ""}" data-type="${k}" aria-pressed="${k === current}">${face(t.emoji, 64)}<span>${t.label.replace("The ", "")}</span></button>`).join("")}</div>`;
 }
 // Mascots are drawn for a dark background, so their cards are dark with a soft glow.
 const cardFor = (type) => (MASCOTS[type.emoji] ? "g-night" : type.g);
@@ -547,6 +572,10 @@ let draft = { mode: "food", floor: "", spot: "", place: "", placeOk: false, minu
 let edits = null;            // unsaved changes on the profile page
 let verify = { photo: null, checking: false };
 let afterVerify = null;      // where to go after verifying
+let pickingType = false;     // profile: choosing a different friend type
+let spinPick = null;         // Spin: the group shown before you join
+let spinSeen = [];           //   ...and ones already shown this spin
+let unread = 0;              // new people/messages while the tab was in the background
 let foundBefore = 0;         // for the "someone joined" pop while waiting
 let wasBusy = false;         // were you in a group or line at the last update?
 let keepScroll = false;      // keep the scroll spot on the next render
@@ -582,6 +611,7 @@ function connect() {
   socket.onmessage = (e) => {
     const msg = JSON.parse(e.data);
     if (msg.type === "error") return toast(msg.error);
+    noticeNews(state, msg);
     state = msg;
     // Just got into a group or a line? Show it.
     const busy = !!(myTable() || myQueue());
@@ -591,6 +621,35 @@ function connect() {
   };
   socket.onclose = () => setTimeout(connect, 1000);
 }
+// Alerts: when someone joins or messages your group while Side Quest is in the
+// background, the tab title shows a count, and (if allowed) a browser notification.
+function groupsOf(st) { return st ? st.tables.filter((t) => t.members.some((m) => m.id === uid)) : []; }
+function noticeNews(before, after) {
+  if (!before || !document.hidden) return;
+  for (const t of groupsOf(after)) {
+    const old = before.tables.find((x) => x.id === t.id);
+    if (!old) continue;
+    const joined = t.members.filter((m) => !old.members.some((o) => o.id === m.id));
+    const said = t.chat.slice(old.chat.length).filter((c) => c.name !== store.get("name"));
+    const news = joined.map((m) => `${m.name} joined your group at ${t.spot}`).concat(said.map((c) => `${c.name}: ${c.text}`));
+    if (!news.length) continue;
+    unread += news.length;
+    document.title = `(${unread}) Side Quest`;
+    try { if ("Notification" in window && Notification.permission === "granted") new Notification("Side Quest", { body: news[news.length - 1], tag: t.id }); } catch {}
+  }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { unread = 0; document.title = "Side Quest"; } });
+const canAlert = () => "Notification" in window && Notification.permission === "default";
+function alertsButton() {
+  return canAlert() ? `<button class="btn sm ghost alerts" id="alerts">${ic("alert", 15)} Alert me when people join or reply</button>` : "";
+}
+function wireAlerts(f) {
+  f.querySelector("#alerts")?.addEventListener("click", async () => {
+    try { const r = await Notification.requestPermission(); toast(r === "granted" ? "Alerts are on" : "No alerts. You can turn them on in your browser settings."); } catch {}
+    render();
+  });
+}
+
 // Switch between trying it with people and on your own.
 function setMode(m) {
   mode = m; store.set("mode", m);
@@ -645,9 +704,61 @@ function personRow(m, t) {
       <div class="muted">${esc(m.archetype)}${m.tags.length ? " · " + m.tags.map(esc).join(" · ") : ""}</div>
       ${m.interests.length ? `<div>${m.interests.map(interestPill).join("")}</div>` : ""}
       ${shared.length ? `<div class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</div>` : ""}
+      ${m.look ? `<div class="look">${ic("pin", 13)} Look for: ${esc(m.look)}</div>` : ""}
+      ${t && m.id !== uid ? `<button class="more" data-person="${esc(m.id)}" data-name="${esc(m.name)}">Block or report</button>` : ""}
     </div>
     ${showHere ? `<span class="muted" style="white-space:nowrap">${m.here ? `${ic("check", 13, 3)} Here` : "On the way"}</span>` : ""}
   </div>`;
+}
+// One-tap messages for the moments people actually need ("running late").
+const QUICK = ["On my way", "Running 5 min late", "I'm here, by the door", "Can't make it, sorry!"];
+function quickChat(t) {
+  return `<div class="chips scrollx quick">${QUICK.map((q) => `<button class="chip" data-quick="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+}
+// "What should people look for?" plus the quick messages, and Block or report on each person.
+function lookField() {
+  const mine = me()?.look || "";
+  return `<form class="lookf" id="lookf"><label class="lbl" for="look" style="margin-top:12px">What should people look for?</label>
+    <div class="send" style="margin-top:0"><input id="look" maxlength="60" placeholder="Red hoodie, by the windows" value="${esc(mine)}" autocomplete="off"><button aria-label="Save">${ic("check", 18, 3)}</button></div></form>`;
+}
+function wireGroupTools(f, t) {
+  f.querySelectorAll("[data-quick]").forEach((b) => b.onclick = () => api("chat", { tableId: t.id, text: b.dataset.quick }));
+  f.querySelector("#lookf")?.addEventListener("submit", (e) => { e.preventDefault(); api("look", { text: document.getElementById("look").value }); document.activeElement?.blur(); toast("Saved. Your group can see it."); });
+  f.querySelectorAll("[data-person]").forEach((b) => b.onclick = () => { safety = { id: b.dataset.person, name: b.dataset.name, reason: "", note: "" }; sheet = "safety"; render(); });
+  wireAlerts(f);
+}
+// Block or report someone. Reports go to the team with the feedback.
+let safety = null;
+const REASONS = ["Made me uncomfortable", "Disrespectful or hateful", "Didn't show up", "Seems fake", "Something else"];
+function safetySheet() {
+  const p = safety;
+  const f = $(`
+    <div class="backdrop" id="bd"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h3>${esc(p.name)}</h3>
+      <p class="muted" style="margin:0 0 6px">You can block, report, or both. ${esc(p.name)} won't be told.</p>
+      <label class="lbl">What happened? (for a report)</label>
+      <div class="chips">${REASONS.map((r) => `<button class="chip ${p.reason === r ? "on" : ""}" data-reason="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+      <textarea id="snote" maxlength="500" placeholder="Anything else we should know (optional)" style="min-height:80px;margin-top:12px">${esc(p.note)}</textarea>
+      <div class="row" style="margin-top:14px"><button class="btn ghost" id="sreport">Report</button><button class="btn pink" id="sblock">Block${p.reason ? " and report" : ""}</button></div>
+      <p class="muted" style="margin:10px 2px 0">Blocking means you're never matched with ${esc(p.name)} again, and you leave any group you're both in.</p>
+    </div>`);
+  const keep = () => { p.note = document.getElementById("snote").value; };
+  const close = () => { sheet = false; safety = null; render(); };
+  f.querySelector("#bd").onclick = close;
+  f.querySelectorAll("[data-reason]").forEach((b) => b.onclick = () => { keep(); p.reason = p.reason === b.dataset.reason ? "" : b.dataset.reason; render(); });
+  const report = () => fetch(`${SERVER}/parties/open-seat/feedback`, { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ feeling: "", parts: ["Report", p.reason || "No reason given"], text: `About ${p.name} (id ${p.id}). ${p.note}`.trim(), friendType: (ARCHETYPES[profile.archetype] || {}).label, mode, device: innerWidth <= 600 ? "phone" : "laptop" }) }).catch(() => {});
+  f.querySelector("#sreport").onclick = () => { keep(); if (!p.reason && !p.note.trim()) return toast("Pick what happened, or write a note"); report(); toast("Reported. Thank you for telling us."); close(); };
+  f.querySelector("#sblock").onclick = () => {
+    keep();
+    if (p.reason || p.note.trim()) report();
+    saveProfile({ ...profile, blocked: [...new Set([...(profile.blocked || []), p.id])] });
+    api("block", { id: p.id });
+    toast(`Blocked ${p.name}`); close();
+  };
+  return f;
 }
 function chatHtml(t, empty) {
   return t.chat.length
@@ -696,7 +807,9 @@ function render() {
   else view = page(homeView());
   screen.append(view);
   screen.append(tabbar());
-  if (sheet) screen.append(sheetView());
+  if (sheet === "spin") screen.append(spinSheet());
+  else if (sheet === "safety" && safety) screen.append(safetySheet());
+  else if (sheet) screen.append(sheetView());
   const s = screen.querySelector(".scroll");
   if (s && keepScroll) s.scrollTop = y;
 }
@@ -761,9 +874,59 @@ function sheetView() {
   f.querySelector("#bd").onclick = () => { sheet = false; render(); };
   f.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
     const go = b.dataset.go;
-    if (go === "spin") { sheet = false; api("spin", { mode: filter === "all" ? undefined : filter }); render(); return; }
+    if (go === "spin") { sheet = false; startSpin(); return; }
     startForm(go, go === "plan" ? "event" : filter === "all" || filter === "event" ? "food" : filter);
   });
+  return f;
+}
+
+// Share the app's link (the phone's share sheet, or copy it on a laptop).
+async function invite() {
+  const url = "https://sqku.pages.dev", text = "Come try Side Quest with me: an easy way to meet people in small groups, always somewhere public.";
+  try { if (navigator.share) return await navigator.share({ title: "Side Quest", text, url }); } catch { return; }
+  try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it to a friend!"); } catch { toast(url); }
+}
+
+// Spin: show the group it found first, so nobody gets dropped in with strangers by surprise.
+function spinOptions() {
+  return state.tables.filter((t) => !t.planned && !t.group && state.fits.includes(t.id) && t.members.length < t.chairs && !t.members.some((m) => m.id === uid) && (filter === "all" || t.mode === filter));
+}
+function startSpin(again) {
+  if (!again) spinSeen = [];
+  const all = spinOptions();
+  if (!all.length) { spinPick = null; sheet = false; render(); return toast("No open groups for that right now. Want to start one?"); }
+  let pool = all.filter((t) => !spinSeen.includes(t.id));
+  if (!pool.length) { spinSeen = []; pool = all; }
+  // Favor groups with people who like the same things.
+  const score = (t) => sharedIn(t).length;
+  const best = Math.max(...pool.map(score));
+  const top = pool.filter((t) => score(t) === best);
+  spinPick = top[Math.floor(Math.random() * top.length)].id;
+  spinSeen.push(spinPick);
+  sheet = "spin"; render();
+}
+function spinSheet() {
+  const t = state.tables.find((x) => x.id === spinPick);
+  if (!t || !spinOptions().some((x) => x.id === t.id)) { sheet = false; spinPick = null; return $(``); }
+  const shared = sharedIn(t);
+  const f = $(`
+    <div class="backdrop" id="bd"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <h3>We found <em style="color:var(--lime)">one</em></h3>
+      <div class="poster tex g-${t.mode}" style="margin:8px 0 12px">
+        <span class="tag light">${ic(t.mode, 14, 2.4)} ${act(t.mode).label}</span> <span style="font-weight:700;font-size:13px;margin-left:6px">${minsLeft(t)} min left</span>
+        <h1 class="huge" style="font-size:40px;margin-top:10px">${esc(t.spot)}</h1>
+        <p>${t.hint ? ic("pin", 15) + " " + esc(t.hint) + " · " : ""}${esc(t.topic)}</p>
+      </div>
+      <div class="who">${t.members.map((m) => `<span class="whoone">${face(m.emoji, 40)}<span><b>${esc(m.name)}</b><span class="muted">${esc(m.archetype)}</span></span></span>`).join("")}</div>
+      ${shared.length ? `<div class="common" style="margin:10px 0 0">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</div>` : ""}
+      <div class="row" style="margin-top:16px"><button class="btn ghost" id="again">${ic("dice", 18)} Spin again</button><button class="btn pink" id="joinit">Join this group</button></div>
+    </div>`);
+  const close = () => { sheet = false; spinPick = null; render(); };
+  f.querySelector("#bd").onclick = close;
+  f.querySelector("#again").onclick = () => startSpin(true);
+  f.querySelector("#joinit").onclick = () => { api("join", { tableId: t.id }); sheet = false; spinPick = null; render(); };
   return f;
 }
 
@@ -791,10 +954,10 @@ function onboardView() {
         <h1 class="huge">Side<br><em style="color:var(--dark)">Quest</em></h1>
         <p>An easy, no-pressure way to go out and make friends. Always 3 or more, always somewhere public.</p>
       </div>
-      <h2>Trying it with other people right now?</h2>
+      <h2>Is anyone trying this with you right now?</h2>
       <div class="choice">
-        <button class="opt ${mode === "live" ? "on" : ""}" data-mode="live"><span class="ic tex g-lime">${ic("groups", 24)}</span><span><b>Yes, with other people</b><span class="muted">You'll see each other's groups and plans live.</span></span></button>
-        <button class="opt ${mode === "solo" ? "on" : ""}" data-mode="solo"><span class="ic tex g-blue">${ic("person", 24)}</span><span><b>No, just me</b><span class="muted">Practice mode. Pretend people fill in, so you can try everything.</span></span></button>
+        <button class="opt ${mode === "live" ? "on" : ""}" data-mode="live"><span class="ic tex g-lime">${ic("groups", 24)}</span><span><b>Yes, we're trying it together</b><span class="muted">You'll see each other's groups and plans live.</span></span></button>
+        <button class="opt ${mode === "solo" ? "on" : ""}" data-mode="solo"><span class="ic tex g-blue">${ic("person", 24)}</span><span><b>No, just me</b><span class="muted">Practice mode: pretend students fill the app so you can try everything.</span></span></button>
       </div>
       <div class="grow"></div>`);
     f.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => {
@@ -866,7 +1029,7 @@ function onboardView() {
 
   // Your result.
   if (step >= RESULT) {
-    const key = archetypeFor(a), type = ARCHETYPES[key];
+    const key = a.typePick || archetypeFor(a), type = ARCHETYPES[key];
     const f = ob(`
       <div class="poster tex ${cardFor(type)}" style="text-align:center">
         <div style="font-size:92px;line-height:1.1;margin:6px 0"><span class="hop">${face(type.emoji, 220, "margin:-6px 0 6px")}</span></div>
@@ -877,20 +1040,26 @@ function onboardView() {
         <b>You click with</b>
         <p style="margin:4px 0 0">${type.meets}</p>
       </div>
+      <button class="btn plain" id="notme" style="margin-top:-6px">${quiz.picking ? "Close" : "Not quite you? Pick your type"}</button>
+      ${quiz.picking ? typeGrid(key) : ""}
       ${a.interests.length ? `<div>${a.interests.map(interestPill).join(" ")}</div>` : ""}
-      <p class="muted">Your friend type shows next to your name. You can change your answers anytime in your profile.</p>
+      <p class="muted">Your friend type shows next to your name. You can change it anytime in your profile.</p>
       <div class="grow"></div>
-      <div class="qnav"><button class="btn ghost" id="redo" style="flex:0 0 auto;width:auto;padding:16px 20px">Retake</button><button class="btn" id="go">Next: get verified</button></div>`, true);
+      <div class="qnav"><button class="btn ghost" id="redo" style="flex:0 0 auto;width:auto;padding:16px 20px">Retake</button><button class="btn" id="go">Let's go</button></div>`, true);
     f.querySelector("#back").onclick = () => go(RESULT - 1);
-    f.querySelector("#redo").onclick = () => go(Q0);
+    f.querySelector("#redo").onclick = () => { delete a.typePick; quiz.picking = false; go(Q0); };
+    f.querySelector("#notme").onclick = () => { quiz.picking = !quiz.picking; render(); };
+    f.querySelectorAll("[data-type]").forEach((b) => b.onclick = () => { a.typePick = b.dataset.type; quiz.picking = false; render(); });
     f.querySelector("#go").onclick = () => {
+      const retook = !!uid;
       store.set("name", quiz.name);
       const p = { archetype: key, vibe: a.vibe, free: a.free, interests: a.interests, gender: a.gender, comfort: a.comfort, minutes: a.minutes, diet: a.diet, budget: a.budget, access: a.access, email: quiz.email, verified: !!a.verified };
       draft.minutes = Number(a.minutes) || 30;
       quiz.step = 0;
       if (!uid) { uid = crypto.randomUUID().slice(0, 8); store.set("uid", uid); profile = p; store.set("profile", JSON.stringify(p)); connect(); }
       else saveProfile(p); // retook the quiz
-      if (p.verified) { sub = null; tab = "profile"; } else { sub = "verify"; afterVerify = "home"; }
+      // Verifying is optional and comes later (a card on Home), so people get to the app sooner.
+      sub = null; tab = retook ? "profile" : "home";
       render();
     };
     return f;
@@ -988,7 +1157,7 @@ function verifyView() {
     <label class="lbl">Photo of your KU student ID</label>
     <input id="vphoto" type="file" accept="image/*">
     ${verify.photo ? `<img class="idprev" src="${verify.photo}" alt="Your student ID">` : ""}
-    <p class="muted">Prototype: your photo stays on this device and isn't actually checked.</p>
+    <p class="muted">Your photo never leaves your phone, and nobody else sees it. (Prototype: it isn't actually checked.)</p>
     <button class="btn" id="vgo" ${verify.checking ? "disabled" : ""}>${verify.checking ? `<span class="spinner"></span> Checking…` : "Verify me"}</button>
     <button class="btn plain" id="vskip" style="margin-top:6px">Skip for now</button>`);
   const done = () => { sub = null; tab = afterVerify || "home"; afterVerify = null; verify = { photo: null, checking: false }; render(); };
@@ -1013,9 +1182,17 @@ function homeView() {
   const soon = state.tables.filter((t) => t.planned && state.fits.includes(t.id) && (filter === "all" || t.mode === filter)).sort((a, b) => a.startsAt - b.startsAt).slice(0, 5);
   const waiting = Object.values(state.queues).reduce((n, q) => n + q.length, 0);
   const t = myTable(), q = myQueue();
+  // Few people on, nothing open: say so, and offer a way to bring people in.
+  const quiet = mode !== "solo" && !t && !q && state.online.length <= 2 && !state.tables.some((x) => !x.group && x.members.length < x.chairs);
   const f = $(`
     <h1 class="largetitle">Hi <em>${esc(store.get("name"))}</em>,<br>what are you up for?</h1>
     <p class="sub"><span class="live" style="font-weight:700"><span class="dot" ${mode === "solo" ? 'style="background:var(--yellow)"' : ""}></span>${mode === "solo" ? "Practice mode · everyone else is pretend" : state.online.length === 1 ? "Just you online right now" : `${state.online.length} people online right now`}</span></p>
+    ${quiet ? `<div class="card quiet">
+      <b>It's quiet right now</b>
+      <p class="muted" style="margin:4px 0 12px">Side Quest works best with a few people on at once. Send the link to a friend, or try practice mode to see how it all works.</p>
+      <div class="row" style="margin:0"><button class="btn sm lime" id="invite">${ic("groups", 16)} Invite a friend</button><button class="btn sm ghost" id="practice">Practice mode</button></div>
+    </div>` : ""}
+    ${!quiet && !profile.verified && !store.get("vnudge") ? `<div class="card nudge"><span class="ic tex g-lime">${ic("id", 20)}</span><span style="flex:1"><b>Get verified</b><span class="muted" style="display:block">Optional. Add your student ID so groups know you're real.</span></span><button class="btn sm pink" id="vnow" style="flex:none">Verify</button><button class="x" id="vno" aria-label="Not now">${ic("x", 16, 2.4)}</button></div>` : ""}
     ${t || q ? `<button class="inbanner tex g-night" id="mine"><span class="dot"></span><span style="flex:1"><b>${t ? `You're in a group at ${esc(t.spot)}` : "Finding your group…"}</b><br><span style="font-size:14px">Tap to open</span></span><span>›</span></button>` : ""}
     <div class="chips scrollx">
       <button class="chip ${filter === "all" ? "on" : ""}" data-f="all">Everything</button>
@@ -1034,7 +1211,11 @@ function homeView() {
     <div id="soon"></div>`);
   f.querySelector("#mine")?.addEventListener("click", () => { tab = "groups"; render(); });
   f.querySelectorAll("[data-f]").forEach((b) => b.onclick = () => { filter = b.dataset.f; render(); });
-  f.querySelector("#spin").onclick = () => api("spin", { mode: filter === "all" ? undefined : filter });
+  f.querySelector("#spin").onclick = () => startSpin();
+  f.querySelector("#invite")?.addEventListener("click", invite);
+  f.querySelector("#practice")?.addEventListener("click", () => setMode("solo"));
+  f.querySelector("#vnow")?.addEventListener("click", () => { sub = "verify"; afterVerify = "home"; render(); });
+  f.querySelector("#vno")?.addEventListener("click", () => { store.set("vnudge", "1"); render(); });
   f.querySelector("#open").onclick = () => startForm("open", filter === "all" ? "food" : filter);
   f.querySelector("#group").onclick = () => startForm("group", filter === "all" || filter === "event" ? "food" : filter);
   f.querySelector("#allplans").onclick = () => { tab = "plans"; render(); };
@@ -1156,7 +1337,8 @@ function detailView() {
       <div class="li"><span class="ic" style="background:var(--soft)">${ic("pin", 20)}</span><span class="tx"><b>${esc(t.spot)} <span class="badge">${ic("check", 11, 3)} Public place</span></b>${t.hint ? `<span class="muted">${esc(t.hint)}</span>` : ""}</span></div>
     </div>
     <div class="sec">${t.members.length} going · ${t.chairs - t.members.length === 1 ? "1 spot" : `${t.chairs - t.members.length} spots`} left</div>
-    <div class="card" style="margin-top:0">${t.members.map((m) => personRow(m, t)).join("")}</div>
+    <div class="card" style="margin-top:0">${t.members.map((m) => personRow(m, t)).join("")}${going ? lookField() : ""}</div>
+    ${going ? alertsButton() : ""}
     <div class="row">
       ${going
         ? `${started ? `<button class="btn go" id="here" ${meHere ? "disabled" : ""}>${meHere ? `${ic("check", 16, 3)} You're here` : "I'm here"}</button>` : `<span class="status">${ic("check", 15, 3)} You're going</span>`}<button class="btn ghost" id="leave">Can't make it</button>`
@@ -1166,11 +1348,13 @@ function detailView() {
     ${going ? `<div class="sec">Group chat</div>
     <div class="card" style="margin-top:0">
       <div class="chat" id="chat">${chatHtml(t, `"Should we meet out front?" "I'll grab tickets"…`)}</div>
+      ${quickChat(t)}
       <form class="send" id="send"><input id="msg" maxlength="200" placeholder="Message" autocomplete="off"><button aria-label="Send">${ICONS.send}</button></form>
     </div>` : `<p class="muted" style="text-align:center">Tap I'm in to see the group chat.</p>`}`);
   f.querySelector("#join")?.addEventListener("click", () => api("join", { tableId: t.id }));
   f.querySelector("#leave")?.addEventListener("click", () => { api("leave", { tableId: t.id }); sub = null; render(); });
   f.querySelector("#here")?.addEventListener("click", () => api("checkin", { tableId: t.id }));
+  if (going) wireGroupTools(f, t);
   f.querySelector("#send")?.addEventListener("submit", (e) => { e.preventDefault(); const i = document.getElementById("msg"); if (i.value.trim()) api("chat", { tableId: t.id, text: i.value }); i.value = ""; });
   requestAnimationFrame(() => { const c = document.getElementById("chat"); if (c) c.scrollTop = c.scrollHeight; });
   return f;
@@ -1224,12 +1408,19 @@ function placeField(placeholder) {
       <span class="pstate" id="pstate">${draft.placeOk ? `<span style="color:var(--go)">${ic("check", 18, 3)}</span>` : ""}</span>
       <div class="sugg hidden" id="sugg"></div>
     </div>
-    <p class="pmsg ${draft.placeOk ? "ok" : "wait"}" id="pmsg">${draft.placeOk ? "Verified public place" : "Type a restaurant, venue, library or park. We check that it's public."}</p>`;
+    <p class="pmsg ${draft.placeOk ? "ok" : "wait"}" id="pmsg">${draft.placeOk ? "Verified public place" : "Type a restaurant, venue, library or park. We check that it's public."}</p>
+    <button type="button" class="btn sm ghost hidden" id="preq" style="margin-top:8px">Ask us to add this place</button>`;
 }
 function wirePlace(f, onChange) {
   const input = f.querySelector("#place"), sugg = f.querySelector("#sugg"), pstate = f.querySelector("#pstate"), pmsg = f.querySelector("#pmsg");
   let timer = null, run = 0;
-  const setMsg = (cls, text, icon) => { pmsg.className = "pmsg " + cls; pmsg.textContent = text; pstate.innerHTML = icon || ""; };
+  const preq = f.querySelector("#preq");
+  const setMsg = (cls, text, icon) => { pmsg.className = "pmsg " + cls; pmsg.textContent = text; pstate.innerHTML = icon || ""; preq.classList.add("hidden"); };
+  preq.onclick = () => {
+    fetch(`${SERVER}/parties/open-seat/feedback`, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ feeling: "", parts: ["Place request", act(draft.mode).label], text: input.value.trim(), friendType: (ARCHETYPES[profile.archetype] || {}).label, mode, device: innerWidth <= 600 ? "phone" : "laptop" }) }).catch(() => {});
+    preq.classList.add("hidden"); toast("Thanks! We'll check it. For now, pick a place from the list.");
+  };
   const suggest = () => {
     const q = input.value.trim().toLowerCase();
     const forMode = act(draft.mode).spots;
@@ -1253,7 +1444,7 @@ function wirePlace(f, onChange) {
       if (match) { input.value = match; draft.place = match; draft.placeOk = true; setMsg("ok", "Verified public place", `<span style="color:var(--go)">${ic("check", 18, 3)}</span>`); }
       else if (severalPlaces(text)) { setMsg("bad", "There's more than one. Pick which one from the list.", `<span style="color:var(--danger)">?</span>`); suggest(); sugg.classList.remove("hidden"); }
       else if (PRIVATE.test(text)) setMsg("bad", "That looks like a private place, like a dorm room or a home. For safety, meetups have to be somewhere public.", `<span style="color:var(--danger)">${ic("x", 18, 3)}</span>`);
-      else setMsg("bad", "We couldn't verify that place. Try a public spot like a restaurant, venue, library or park.", `<span style="color:var(--danger)">${ic("x", 18, 3)}</span>`);
+      else { setMsg("bad", "That place isn't on our list of checked public spots yet. Pick one from the list, or ask us to add it.", `<span style="color:var(--danger)">${ic("x", 18, 3)}</span>`); preq.classList.remove("hidden"); }
       onChange();
     }, 900);
   };
@@ -1460,7 +1651,9 @@ function tableView(t) {
       <b>${waiting ? "Waiting for people to join…" : "In this group"}</b>
       ${t.members.map((m) => personRow(m, t)).join("")}
       ${t.chairs > t.members.length ? `<div class="chairs" style="margin-top:8px">${seats(t.chairs - t.members.length)}<span class="muted" style="margin-left:6px">${t.chairs - t.members.length} open</span></div>` : ""}
+      ${lookField()}
     </div>
+    ${alertsButton()}
     <div class="row">
       <button class="btn go" id="here" ${meHere ? "disabled" : ""}>${meHere ? `${ic("check", 16, 3)} You're here` : "I'm here"}</button>
       <button class="btn ghost" id="leave">Leave</button>
@@ -1468,10 +1661,12 @@ function tableView(t) {
     <div class="sec">Group chat</div>
     <div class="card" style="margin-top:0">
       <div class="chat" id="chat">${chatHtml(t, `"Running 5 min late," "I'm in the red hoodie"…`)}</div>
+      ${quickChat(t)}
       <form class="send" id="send"><input id="msg" maxlength="200" placeholder="Message" autocomplete="off"><button aria-label="Send">${ICONS.send}</button></form>
     </div>`);
   f.querySelector("#here").onclick = () => api("checkin");
   f.querySelector("#leave").onclick = () => api("leave");
+  wireGroupTools(f, t);
   f.querySelector("#send").onsubmit = (e) => { e.preventDefault(); const i = document.getElementById("msg"); if (i.value.trim()) api("chat", { text: i.value }); i.value = ""; };
   requestAnimationFrame(() => { const c = document.getElementById("chat"); if (c) c.scrollTop = c.scrollHeight; });
   return f;
@@ -1491,7 +1686,10 @@ function profileView() {
       <p style="max-width:none;margin-top:6px">${type.label} · ${type.about}</p>
       ${profile.verified ? `<span class="tag" style="background:var(--lime);color:var(--dark);margin-top:10px">${ic("check", 13, 3)} Verified KU student</span>` : ""}
     </div>
-    <div class="card" style="margin-top:0"><b>You click with</b><p style="margin:4px 0 0">${type.meets}</p></div>
+    <div class="card" style="margin-top:0"><b>You click with</b><p style="margin:4px 0 0">${type.meets}</p>
+      <button class="btn plain" id="ptype" style="margin-top:6px;padding:10px 0">${pickingType ? "Close" : "Not quite you? Change your friend type"}</button>
+      ${pickingType ? typeGrid(profile.archetype) : ""}
+    </div>
 
     <div class="card fbcard">
       <h3>What do you <em style="color:var(--lime)">think?</em></h3>
@@ -1545,6 +1743,8 @@ function profileView() {
   const rerender = () => { keepMin(); keepScroll = true; render(); keepScroll = false; };
   f.querySelector("#verify").onclick = () => { if (!profile.verified) { sub = "verify"; afterVerify = "profile"; render(); } };
   f.querySelector("#feedback").onclick = () => { sub = "feedback"; render(); };
+  f.querySelector("#ptype").onclick = () => { pickingType = !pickingType; rerender(); };
+  f.querySelectorAll("[data-type]").forEach((b) => b.onclick = () => { pickingType = false; saveProfile({ ...profile, archetype: b.dataset.type }); toast(`You're ${ARCHETYPES[b.dataset.type].label}`); rerender(); });
   f.querySelector("#mode").onclick = () => setMode(mode === "solo" ? "live" : "solo");
   f.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
     const k = b.dataset.i;
@@ -1579,31 +1779,35 @@ function profileView() {
 // Saved anonymously on the server, and read at /parties/open-seat/feedback.
 const FEELINGS = [["love", "Love it"], ["okay", "It's okay"], ["confused", "A bit confusing"], ["no", "Not for me"]];
 const PARTS = ["The quiz", "Finding a group", "Plans", "Group chat", "The look", "Something else"];
-let fb = { feeling: "", parts: [], text: "" };
+let fb = { feeling: "", meet: "", parts: [], text: "" };
+const MEET = [["Yes", "Yes"], ["Maybe", "Maybe"], ["No", "Probably not"]];
 function feedbackView() {
   const f = $(`
     <h1 class="largetitle" style="font-size:40px">How's it <em>going?</em></h1>
     <p class="sub">Anything helps, even one word. It's anonymous: we don't save your name or email.</p>
     <label class="lbl" style="margin-top:0">So far, Side Quest is…</label>
     <div class="chips">${FEELINGS.map(([k, l]) => `<button class="chip ${fb.feeling === k ? "on" : ""}" data-feel="${k}">${l}</button>`).join("")}</div>
+    <label class="lbl">Would you actually meet up with a group like this?</label>
+    <div class="chips">${MEET.map(([k, l]) => `<button class="chip ${fb.meet === k ? "on" : ""}" data-meet="${k}">${l}</button>`).join("")}</div>
     <label class="lbl">What's it about? (pick any)</label>
     <div class="chips">${PARTS.map((k) => `<button class="chip ${fb.parts.includes(k) ? "on" : ""}" data-part="${esc(k)}">${k}</button>`).join("")}</div>
     <label class="lbl" for="fbtext">Tell us more</label>
-    <textarea id="fbtext" maxlength="1000" placeholder="What worked, what was confusing, what you wish it did…">${esc(fb.text)}</textarea>
+    <textarea id="fbtext" maxlength="1000" placeholder="Where did you almost stop? What would make you show up?">${esc(fb.text)}</textarea>
     <button class="btn pink" id="fbsend" style="margin-top:18px">Send feedback</button>`);
   const keep = () => { fb.text = document.getElementById("fbtext").value; };
   const again = () => { keep(); keepScroll = true; render(); keepScroll = false; };
   f.querySelectorAll("[data-feel]").forEach((b) => b.onclick = () => { fb.feeling = fb.feeling === b.dataset.feel ? "" : b.dataset.feel; again(); });
+  f.querySelectorAll("[data-meet]").forEach((b) => b.onclick = () => { fb.meet = fb.meet === b.dataset.meet ? "" : b.dataset.meet; again(); });
   f.querySelectorAll("[data-part]").forEach((b) => b.onclick = () => { const k = b.dataset.part; fb.parts = fb.parts.includes(k) ? fb.parts.filter((x) => x !== k) : [...fb.parts, k]; again(); });
   f.querySelector("#fbsend").onclick = async (e) => {
     keep();
-    if (!fb.feeling && !fb.text.trim()) return toast("Pick how it's going, or write a few words");
+    if (!fb.feeling && !fb.meet && !fb.text.trim()) return toast("Pick how it's going, or write a few words");
     e.target.disabled = true; e.target.innerHTML = `<span class="spinner"></span> Sending…`;
     try {
       const r = await fetch(`${SERVER}/parties/open-seat/feedback`, { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...fb, friendType: (ARCHETYPES[profile.archetype] || {}).label, mode, device: innerWidth <= 600 ? "phone" : "laptop" }) });
+        body: JSON.stringify({ ...fb, parts: [...(fb.meet ? [`Would meet up: ${fb.meet}`] : []), ...fb.parts], friendType: (ARCHETYPES[profile.archetype] || {}).label, mode, device: innerWidth <= 600 ? "phone" : "laptop" }) });
       if (!r.ok) throw new Error();
-      fb = { feeling: "", parts: [], text: "" };
+      fb = { feeling: "", meet: "", parts: [], text: "" };
       sub = null; render(); toast("Thank you! We read every one.");
     } catch {
       e.target.disabled = false; e.target.textContent = "Send feedback";
@@ -1619,7 +1823,8 @@ function feedbackView() {
 function liveRender() {
   if (!profile) return; // mid-quiz
   if (!document.querySelector("#screen .scroll")) return render(); // first data after connecting
-  if (sub === "feedback") return;
+  if (sub === "feedback" || sheet === "safety") return;
+  if (document.activeElement?.id === "look") return;
   if (!myTable() && !myQueue() && (["open", "plan", "group", "verify"].includes(sub) || (tab === "profile" && !sub) || sheet)) return;
   const msg = document.getElementById("msg");
   const typed = msg && msg.value, focused = msg && document.activeElement === msg;
