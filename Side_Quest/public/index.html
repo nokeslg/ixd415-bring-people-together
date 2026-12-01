@@ -404,7 +404,7 @@
   @media (prefers-reduced-motion: reduce) { .hop { animation: none; } }
 
   /* ---------- Home, Nov 30 Figma treatment ---------- */
-  /* Spin: night card with Sunshine waving, a hand-drawn die and a little wave */
+  /* Spin: night card with Madi's dice guy (Sunshine holding up a die), one drawing */
   .spin { display: flex; flex-direction: column; gap: 8px; position: relative; width: 100%; min-height: 140px; margin-top: 16px; padding: 20.59px 20px 21.61px; border-radius: 26px; text-align: left; color: #fff; overflow: hidden;
     background: radial-gradient(453.49px 146.93px at 271.2px 29.44px, rgba(139,92,246,.5) 0 15%, rgba(139,92,246,0) 55%),
                 radial-gradient(510.18px 165.29px at 33.9px 132.48px, rgba(255,79,154,.45) 0 10%, rgba(255,79,154,0) 45%),
@@ -412,10 +412,9 @@
   .spin b { font: 400 52px/46.8px var(--display); position: relative; z-index: 1; }
   .spin .s { font-size: 15px; line-height: 21px; font-weight: 700; width: 145.3px; position: relative; z-index: 1; }
   .spin .art { position: absolute; inset: 0; pointer-events: none; }
-  /* Placed from Figma's render of the Spin card: the cross spans x 194–317, y 12–133 there. */
-  .spin .mascot-spin { position: absolute; left: 156.7px; top: -12.4px; width: 198.1px; height: 198.1px; max-width: none; transform: scaleX(-1); }
-  .spin .wave { position: absolute; left: 174.53px; top: 84.63px; transform: scaleX(-1); }
-  .spin .dice { position: absolute; left: calc(125px + (63.713px - 55.5979px) / 2); top: calc(16.32px + (63.713px - 55.5979px) / 2); transform: rotate(170.87deg) scaleY(-1); }
+  /* The whole drawing sits inside the card, on the right, clear of the text. */
+  .spin .diceguy { position: absolute; right: 4px; bottom: 4px; width: auto; height: calc(100% - 14px); max-height: 150px; max-width: calc(100% - 170px); object-fit: contain; object-position: right bottom; transform: rotate(-3deg); transform-origin: 70% 100%; transition: transform .3s ease-out; }
+  @media (hover: hover) { .spin:hover .diceguy { transform: rotate(3deg) translateY(-2px); } }
 
   /* Start a group / Join a group */
   .tiles { gap: 10px; }
@@ -1239,9 +1238,7 @@ function homeView() {
     ${t || q ? `<button class="inbanner tex g-night" id="mine"><span class="dot"></span><span style="flex:1"><b>${t ? `You're in a group at ${esc(t.spot)}` : "Finding your group…"}</b><br><span style="font-size:14px">Tap to open</span></span><span>›</span></button>` : ""}
     <button class="spin tex" id="spin">
       <span class="art" aria-hidden="true">
-        <img class="dice" src="art/spin-dice.svg" alt="" width="55.5979" height="55.5978">
-        <img class="mascot-spin" src="art/spin-sunshine.webp" alt="">
-        <img class="wave" src="art/spin-wave.svg" alt="" width="18.0899" height="14.26">
+        <img class="diceguy" src="mascots/dice-guy.webp" alt="" width="520" height="397">
       </span>
       <b>Spin</b><span class="s">Jump into an open group now</span>
     </button>
