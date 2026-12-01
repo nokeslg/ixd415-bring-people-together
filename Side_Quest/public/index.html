@@ -205,6 +205,10 @@
   .pcard .bot { padding: 12px 16px 14px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .when { font-weight: 800; }
   .nomatch { opacity: .55; }
+  .testnote { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 0; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; color: var(--ink); background: color-mix(in srgb, var(--yellow) 12%, var(--card)); border: 1.5px solid color-mix(in srgb, var(--yellow) 40%, var(--line)); border-radius: var(--r-field); }
+  .testnote .ico { color: var(--yellow); flex: none; margin-top: 1px; }
+  .wild { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; color: var(--dark); background: var(--pink); border-radius: 10px 7px 9px 8px / 8px 10px 7px 9px; transform: rotate(-1.5deg); }
+  .wildsub { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
   .nomatch .why { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .dupe { position: absolute; left: 12px; right: 12px; top: 56px; z-index: 70; background: var(--yellow); color: var(--dark); border-radius: 20px; padding: 14px 16px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
   .dupe button { margin-top: 10px; background: var(--dark); color: #fff; border-radius: 99px; padding: 9px 14px; font-weight: 700; font-size: 13px; }
@@ -716,7 +720,12 @@ const common = (person) => (profile.interests || []).filter((i) => person.intere
 // Open groups and plans that aren't a match: your comfort settings, or someone
 // else's in the group, rule it out. Shown dimmed so it's clear why you can't join.
 const notMatch = (t) => !t.group && !state.fits.includes(t.id) && t.members.length < t.chairs && !t.members.some((m) => m.id === uid);
-const WHY = "Not a match for your settings, or for someone's in this group.";
+// Groups you can't join (comfort settings or a block) are simply not shown.
+// If one is opened anyway (an old link), this is all it says.
+const WHY = "This one isn't open to you right now.";
+// Groups you can join but share no interests with: a fun "Wild card" instead of nothing.
+const wildCard = (t, shared) => !shared.length && t.members.some((m) => m.id !== uid)
+  ? `<div><span class="wild">${ic("dice", 13, 2.2)} Wild card</span> <span class="wildsub">Nothing in common yet. That's the fun part.</span></div>` : "";
 const sharedIn = (t) => [...new Set(t.members.filter((m) => m.id !== uid).flatMap(common))];
 function whenText(t) {
   const d = new Date(t.startsAt);
@@ -962,7 +971,7 @@ function spinSheet() {
         <p>${t.hint ? ic("pin", 15) + " " + esc(t.hint) + " · " : ""}${esc(t.topic)}</p>
       </div>
       <div class="who">${t.members.map((m) => `<span class="whoone">${face(m.emoji, 40)}<span><b>${esc(m.name)}</b><span class="muted">${esc(m.archetype)}</span></span></span>`).join("")}</div>
-      ${shared.length ? `<div class="common" style="margin:10px 0 0">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</div>` : ""}
+      ${shared.length ? `<div class="common" style="margin:10px 0 0">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</div>` : `<div style="margin-top:10px">${wildCard(t, shared)}</div>`}
       <div class="row" style="margin-top:16px"><button class="btn ghost" id="again">${ic("dice", 18)} Spin again</button><button class="btn pink" id="joinit">Join this group</button></div>
     </div>`);
   const close = () => { sheet = false; spinPick = null; render(); };
@@ -1020,6 +1029,7 @@ function onboardView() {
       <label class="lbl" for="email">KU email</label>
       <input id="email" type="email" maxlength="60" placeholder="you@ku.edu" autocomplete="off" value="${esc(quiz.email)}">
       <p class="muted">Only for KU students. Your email stays private.</p>
+      <p class="testnote">${ic("alert", 15, 2.2)} <span><b>Just testing?</b> You don't need your real email. Any made-up address ending in @ku.edu works, like test@ku.edu.</span></p>
       <div class="grow"></div>
       <button class="btn" id="next">Get started</button>`, true);
     f.querySelector("#back").onclick = () => go(0);
@@ -1027,7 +1037,7 @@ function onboardView() {
       quiz.name = document.getElementById("name").value.trim();
       quiz.email = document.getElementById("email").value.trim();
       if (!quiz.name) return toast("Add your first name");
-      if (!/^[^@\s]+@ku\.edu$/i.test(quiz.email)) return toast("Use your @ku.edu email");
+      if (!/^[^@\s]+@ku\.edu$/i.test(quiz.email)) return toast("Use an email ending in @ku.edu (a made-up one is fine for testing)");
       go(2);
     };
     return f;
@@ -1209,7 +1219,7 @@ function verifyView() {
   };
   f.querySelector("#vgo").onclick = () => {
     const email = document.getElementById("vemail").value.trim();
-    if (!/^[^@\s]+@ku\.edu$/i.test(email)) return toast("Use your @ku.edu email");
+    if (!/^[^@\s]+@ku\.edu$/i.test(email)) return toast("Use an email ending in @ku.edu (a made-up one is fine for testing)");
     if (!verify.photo) return toast("Add a photo of your student ID");
     verify.checking = true; render();
     setTimeout(() => { saveProfile({ ...profile, email, verified: true }); toast("You're verified"); done(); }, 1400);
@@ -1263,7 +1273,6 @@ function homeView() {
   const hiddenNow = state.tables.filter((t) => !t.planned && notMatch(t) && (filter === "all" || t.mode === filter));
   if (!now.length) nowEl.append(emptyCard(`No open groups that fit you right now.`, `${ic("seat", 18)} Start one`, () => startForm("open", "food")));
   now.forEach((x) => nowEl.append(groupCard(x)));
-  hiddenNow.forEach((x) => nowEl.append(groupCard(x, true)));
   // Swipe through open groups; the dots show which card you're on.
   const cards = [...nowEl.children], dotsEl = f.querySelector("#dots");
   if (cards.length > 1) {
@@ -1306,7 +1315,7 @@ function groupCard(t, nomatch) {
       </div>
       <h3>${esc(t.spot)}</h3>
       <div class="muted">${esc(host.name)}'s group · ${esc(t.topic)}</div>
-      ${shared.length ? `<div><span class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</span></div>` : ""}
+      ${shared.length ? `<div><span class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</span></div>` : wildCard(t, shared)}
       <div class="grow-row">
         <span class="host" aria-hidden="true">${face(host.emoji, 72)}</span>
         <div class="chairs">${t.members.filter((m) => m !== host).map((m) => inSeat(m.emoji)).join("")}${seats(t.chairs - t.members.length)}</div>
@@ -1334,7 +1343,7 @@ function planCard(t, nomatch) {
       <div class="bot">
         <div class="when">${whenText(t)}</div>
         <div class="muted">${ic("pin", 14)} ${esc(t.spot)}</div>
-        ${shared.length ? `<div><span class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</span></div>` : ""}
+        ${shared.length ? `<div><span class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</span></div>` : wildCard(t, shared)}
         <div class="row" style="margin-top:10px">
           <div class="chairs">${t.members.map((m) => inSeat(m.emoji)).join("")}${seats(t.chairs - t.members.length)}</div>
           ${going ? `<span class="status" style="flex:none;padding:9px 13px;font-size:14px">${ic("check", 13, 3)} Going</span>` : `<button class="btn sm" style="flex:none" data-join ${full || nomatch ? "disabled" : ""}>${full ? "Full" : nomatch ? "Not a match" : "I'm in"}</button>`}
@@ -1371,7 +1380,6 @@ function plansView() {
   const hiddenPlans = all.filter((t) => !mine.includes(t) && notMatch(t) && (filter === "all" || t.mode === filter));
   if (!open.length) openEl.append(emptyCard("No open plans that fit you yet.", `${ic("calendar", 18)} Plan an outing`, () => startForm("plan", "event")));
   open.forEach((t) => openEl.append(planCard(t)));
-  hiddenPlans.forEach((t) => openEl.append(planCard(t, true)));
   return f;
 }
 
@@ -1439,7 +1447,6 @@ function groupsView() {
     const list = nowPart.querySelector("#opengroups");
     if (!open.length) list.append(emptyCard(`No open ${filter === "all" ? "" : act(filter).label.toLowerCase() + " "}groups that fit you right now.`, `${ic("seat", 18)} Start one`, () => startForm("open", filter === "all" || filter === "event" ? "food" : filter)));
     open.forEach((x) => list.append(groupCard(x)));
-    hidden.forEach((x) => list.append(groupCard(x, true)));
   }
   const plansEl = f.querySelector("#plans");
   plans.forEach((p) => plansEl.append(planCard(p)));

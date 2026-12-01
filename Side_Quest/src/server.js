@@ -329,7 +329,13 @@ export class OpenSeat extends Server {
       this.users.set(u.id, u);
     }
     const who = (name) => this.users.get("p-" + name.toLowerCase());
-    const day = (d, h, m = 0) => { const x = new Date(); x.setDate(x.getDate() + d); x.setHours(h, m, 0, 0); return x.getTime(); };
+    // Times are Kansas time (Central). Cloudflare's clock is UTC, so shift by Central's offset that day.
+    const day = (d, h, m = 0) => {
+      const x = new Date(Date.now() + d * 86_400_000);
+      const offset = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", timeZoneName: "shortOffset" }).formatToParts(x).find((p) => p.type === "timeZoneName").value.replace("GMT", "")) || -6;
+      x.setUTCHours(h - offset, m, 0, 0);
+      return x.getTime();
+    };
     const make = (host, o, guests = []) => {
       const t = { id: id(), hostId: host.id, group: null, planned: false, title: "", topic: "anything", hint: "", chairs: 5,
         startsAt: Date.now(), endsAt: Date.now() + 40 * 60_000, members: [], checkedIn: new Set(), chat: [], ...o };
@@ -347,7 +353,7 @@ export class OpenSeat extends Server {
       startsAt: day(2, 19), endsAt: day(2, 21) }, [who("Grace")]);
     make(who("Marcus"), { mode: "event", planned: true, title: "KU basketball game", spot: "Allen Fieldhouse", hint: "Student entrance",
       startsAt: day(3, 18, 30), endsAt: day(3, 21) }, [who("Noor"), who("Sam")]);
-    make(who("Diego"), { mode: "study", planned: true, title: "Sunday study session", spot: "Anschutz Library", hint: "2nd floor · Group room",
+    make(who("Diego"), { mode: "study", planned: true, title: "Weekend study session", spot: "Anschutz Library", hint: "2nd floor · Group room",
       startsAt: day(4, 14), endsAt: day(4, 16), chairs: 4 });
   }
 
