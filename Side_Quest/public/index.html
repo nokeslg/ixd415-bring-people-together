@@ -348,6 +348,8 @@
   .choice .opt .ic { width: 48px; height: 48px; border-radius: var(--r-blob); display: grid; place-items: center; flex: none; }
   .choice .opt b { display: block; font-size: 17px; }
   .choice .opt .muted { display: block; font-weight: 500; margin-top: 2px; }
+  .ob h2 { font: 400 32px/1 var(--display); margin: 6px 0 4px; }
+
   .ob:has(.intro) { position: relative; background: #09080b; }
   .introbg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .introbg .glow { position: absolute; width: 560px; height: 560px; border-radius: 50%; }
@@ -363,8 +365,6 @@
   .ob:has(.intro) #start { position: relative; animation: introUp .6s .45s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes introUp { from { opacity: 0; transform: translateY(18px); } }
   @media (prefers-reduced-motion: reduce) { .introbg .glow, .intro h1, .intro p, .ob:has(.intro) #start { animation: none; } }
-  .ob h2 { font: 400 32px/1 var(--display); margin: 6px 0 4px; }
-
   /* Quiz intro: cards you swipe through */
   .swipe { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 4px -22px 0; padding: 4px 22px 8px; scroll-padding: 0 22px; scrollbar-width: none; flex: 1 0 auto; }
   .swipe::-webkit-scrollbar { display: none; }
@@ -614,12 +614,10 @@ const store = { get: (k) => { try { return sessionStorage.getItem(k); } catch { 
 let uid = store.get("uid");
 // "live": with other people, in the shared room. "solo": on your own, in a private
 // practice room where pretend people fill in.
-// REMOTE TESTING SWITCH. While true, the app skips the "Is anyone trying this with you?"
-// question: everyone gets a simple title screen and goes straight into practice mode,
-// where pretend students fill the app, so remote testers can try everything on their own.
-// Set it back to false to bring back the choice (and the shared live room).
-const REMOTE_TEST = true;
-let mode = REMOTE_TEST ? "solo" : (store.get("mode") || (uid ? "live" : null));
+// Practice mode is turned off for live group testing. To bring it back, restore the
+// mode choice screen and set mode from store.get("mode").
+let mode = "live"; // practice mode is off: everyone joins the shared live app
+store.set("mode", "live");
 let state = null;
 let profile = (() => { try { return JSON.parse(store.get("profile")); } catch { return null; } })();
 let quiz = { step: 0, name: store.get("name") || "", email: "", answers: { interests: [], diet: [], budget: null, access: false } };
@@ -1014,8 +1012,8 @@ function onboardView() {
     ${withBack ? `<header class="hdr"><button class="back" id="back" aria-label="Back">${ICONS.back}</button><span></span></header>` : ""}
     <div class="ob">${html}</div>`);
 
-  // Step 0 while remote testing: just the name and a way in.
-  if (step === 0 && REMOTE_TEST) {
+  // Start screen: just the name and a way in.
+  if (step === 0) {
     const f = ob(`
       <div class="introbg" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="grain"></i></div>
       <div class="grow"></div>
@@ -1025,27 +1023,7 @@ function onboardView() {
       </div>
       <div class="grow"></div>
       <button class="btn pink" id="start">Get started</button>`);
-    f.querySelector("#start").onclick = () => { mode = "solo"; store.set("mode", "solo"); go(1); };
-    return f;
-  }
-  // Step 0: trying it with other people, or on your own?
-  if (step === 0) {
-    const f = ob(`
-      <div class="poster tex g-pink">
-        <h1 class="huge">Side<br><em style="color:var(--dark)">Quest</em></h1>
-        <p>An easy, no-pressure way to go out and make friends. Always 3 or more, always somewhere public.</p>
-      </div>
-      <h2>Is anyone trying this with you right now?</h2>
-      <div class="choice">
-        <button class="opt ${mode === "live" ? "on" : ""}" data-mode="live"><span class="ic tex g-lime">${ic("groups", 24)}</span><span><b>Yes, we're trying it together</b><span class="muted">You'll see each other's groups and plans live.</span></span></button>
-        <button class="opt ${mode === "solo" ? "on" : ""}" data-mode="solo"><span class="ic tex g-blue">${ic("person", 24)}</span><span><b>No, just me</b><span class="muted">Practice mode: pretend students fill the app so you can try everything.</span></span></button>
-      </div>
-      <div class="grow"></div>`);
-    f.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => {
-      mode = b.dataset.mode; store.set("mode", mode);
-      b.parentElement.querySelectorAll(".opt").forEach((x) => x.classList.toggle("on", x === b));
-      setTimeout(() => go(1), 280);
-    });
+    f.querySelector("#start").onclick = () => { mode = "live"; store.set("mode", "live"); go(1); };
     return f;
   }
 
@@ -1053,7 +1031,7 @@ function onboardView() {
   if (step === 1) {
     const f = ob(`
       <h1 style="margin-top:4px">Nice to <em>meet</em> you</h1>
-      <p class="sub">${REMOTE_TEST ? "Everyone else you'll meet in here is pretend, so you can try everything on your own." : mode === "solo" ? "Practice mode. Everyone else you'll see is pretend." : "You'll see real people's groups and plans."}</p>
+      <p class="sub">You'll see real people's groups and plans.</p>
       <label class="lbl" for="name">First name</label>
       <input id="name" maxlength="20" placeholder="Your first name" autocomplete="off" value="${esc(quiz.name)}">
       <label class="lbl" for="email">KU email</label>
@@ -1271,8 +1249,8 @@ function homeView() {
     <h1 class="largetitle hello">Hi <em>${esc(store.get("name"))}</em>,<br>what are you up for?</h1>
     ${quiet ? `<div class="card quiet">
       <b>It's quiet right now</b>
-      <p class="muted" style="margin:4px 0 12px">Side Quest works best with a few people on at once. Send the link to a friend, or try practice mode to see how it all works.</p>
-      <div class="row" style="margin:0"><button class="btn sm lime" id="invite">${ic("groups", 16)} Invite a friend</button><button class="btn sm ghost" id="practice">Practice mode</button></div>
+      <p class="muted" style="margin:4px 0 12px">Side Quest works best with a few people on at once. Send the link to a friend so you have someone to go with.</p>
+      <div class="row" style="margin:0"><button class="btn sm lime" id="invite">${ic("groups", 16)} Invite a friend</button></div>
     </div>` : ""}
     ${!quiet && !profile.verified && !store.get("vnudge") ? `<div class="card nudge"><span class="ic tex g-lime">${ic("id", 20)}</span><span style="flex:1"><b>Get verified</b><span class="muted" style="display:block">Optional. Add your student ID so groups know you're real.</span></span><button class="btn sm pink" id="vnow" style="flex:none">Verify</button><button class="x" id="vno" aria-label="Not now">${ic("x", 16, 2.4)}</button></div>` : ""}
     ${t || q ? `<button class="inbanner tex g-night" id="mine"><span class="dot"></span><span style="flex:1"><b>${t ? `You're in a group at ${esc(t.spot)}` : "Finding your group…"}</b><br><span style="font-size:14px">Tap to open</span></span><span>›</span></button>` : ""}
@@ -1792,10 +1770,6 @@ function profileView() {
       <button class="btn lime" id="feedback">Send feedback</button>
     </div>
 
-    ${REMOTE_TEST ? "" : `<div class="sec">How you're trying it</div>
-    <div class="list">
-      <button class="li" id="mode"><span class="ic tex ${mode === "solo" ? "g-blue" : "g-lime"}">${ic(mode === "solo" ? "person" : "groups", 20)}</span><span class="tx"><b>${mode === "solo" ? "On my own" : "With other people"}</b><span class="muted">${mode === "solo" ? "Practice mode. Everyone else is pretend." : "You see real people's groups and plans."}</span></span><span class="btn sm ghost" style="flex:none">Switch</span></button>
-    </div>`}
 
     <div class="sec">Account</div>
     <div class="list">
