@@ -1182,8 +1182,8 @@ function onboardView() {
     return f;
   }
 
-  // Single choice. Tapping an answer highlights it and moves on after a beat;
-  // Back and Next let people return and change it.
+  // Single choice. Tapping an answer only highlights it, so people can think and
+  // change their mind; Next moves on (testers found auto-advancing rushed them).
   const options = Q.key === "comfort" ? comfortOptions(a.gender) : Q.options;
   const note = Q.key === "comfort" && a.gender === "unsaid"
     ? "Matching by gender needs your gender, so you'll be matched with anyone. You can change this later in your profile."
@@ -1197,8 +1197,7 @@ function onboardView() {
     a[Q.key] = b.dataset.a;
     if (Q.key === "gender" && a.gender === "unsaid") a.comfort = "anyone";
     b.parentElement.querySelectorAll(".opt").forEach((x) => x.classList.toggle("on", x === b));
-    const here = quiz.step;
-    setTimeout(() => { if (quiz.step === here) go(step + 1); }, 320);
+    document.getElementById("next").disabled = false; // f is emptied once it's on screen
   });
   wire(f);
   return f;
