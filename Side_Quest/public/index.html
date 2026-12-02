@@ -204,12 +204,10 @@
   .pcard .top h3 { font: 400 30px/.95 var(--display); margin: 12px 0 0; }
   .pcard .bot { padding: 12px 16px 14px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .when { font-weight: 800; }
-  .nomatch { opacity: .55; }
   .testnote { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 0; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; color: var(--ink); background: color-mix(in srgb, var(--yellow) 12%, var(--card)); border: 1.5px solid color-mix(in srgb, var(--yellow) 40%, var(--line)); border-radius: var(--r-field); }
   .testnote .ico { color: var(--yellow); flex: none; margin-top: 1px; }
   .wild { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 4px 10px; font-size: 12.5px; font-weight: 700; color: var(--dark); background: var(--pink); border-radius: 10px 7px 9px 8px / 8px 10px 7px 9px; transform: rotate(-1.5deg); }
   .wildsub { display: block; font-size: 13px; color: var(--muted); margin-top: 6px; }
-  .nomatch .why { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .dupe { position: absolute; left: 12px; right: 12px; top: 56px; z-index: 70; background: var(--yellow); color: var(--dark); border-radius: 20px; padding: 14px 16px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
   .dupe button { margin-top: 10px; background: var(--dark); color: #fff; border-radius: 99px; padding: 9px 14px; font-weight: 700; font-size: 13px; }
 
@@ -350,6 +348,8 @@
   .choice .opt .ic { width: 48px; height: 48px; border-radius: var(--r-blob); display: grid; place-items: center; flex: none; }
   .choice .opt b { display: block; font-size: 17px; }
   .choice .opt .muted { display: block; font-weight: 500; margin-top: 2px; }
+  .titlecard { min-height: 420px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .titlecard .huge { font-size: 112px; }
   .ob h2 { font: 400 32px/1 var(--display); margin: 6px 0 4px; }
 
   /* Quiz intro: cards you swipe through */
@@ -445,7 +445,6 @@
   .gcard .sat { width: 28px; height: 28px; display: grid; place-items: center; background: #221f28; border-radius: 20.44px 7.56px 20.72px 7.28px; overflow: hidden; flex: none; }
   .gcard .seat { border: 1px dashed #f6f0e6; border-radius: 30px; opacity: .45; }
   .gcard .join { width: 101px; padding: 9px 15px; border-radius: 30px 26px 28px 25px; }
-  .gcard.nomatch .why { margin-top: 6px; }
   .dots { display: flex; justify-content: center; gap: 4px; margin: 8px 0 0; }
   .dots button { width: 24px; height: 24px; display: grid; place-items: center; }
   .dots i { display: block; width: 8px; height: 8px; border-radius: 50px; background: #fff; transition: width .2s; }
@@ -602,7 +601,12 @@ const store = { get: (k) => { try { return sessionStorage.getItem(k); } catch { 
 let uid = store.get("uid");
 // "live": with other people, in the shared room. "solo": on your own, in a private
 // practice room where pretend people fill in.
-let mode = store.get("mode") || (uid ? "live" : null);
+// REMOTE TESTING SWITCH. While true, the app skips the "Is anyone trying this with you?"
+// question: everyone gets a simple title screen and goes straight into practice mode,
+// where pretend students fill the app, so remote testers can try everything on their own.
+// Set it back to false to bring back the choice (and the shared live room).
+const REMOTE_TEST = true;
+let mode = REMOTE_TEST ? "solo" : (store.get("mode") || (uid ? "live" : null));
 let state = null;
 let profile = (() => { try { return JSON.parse(store.get("profile")); } catch { return null; } })();
 let quiz = { step: 0, name: store.get("name") || "", email: "", answers: { interests: [], diet: [], budget: null, access: false } };
@@ -717,11 +721,10 @@ function myQueue() { return state && Object.keys(state.queues).find((m) => state
 function myPlans() { return state ? state.tables.filter((t) => t.planned && t.members.some((m) => m.id === uid)).sort((a, b) => a.startsAt - b.startsAt) : []; }
 function me() { return state?.online.find((p) => p.id === uid); }
 const common = (person) => (profile.interests || []).filter((i) => person.interests.includes(i));
-// Open groups and plans that aren't a match: your comfort settings, or someone
-// else's in the group, rule it out. Shown dimmed so it's clear why you can't join.
+// Groups and plans that don't fit your comfort settings (or someone else's in the
+// group) are simply not shown. If one is opened anyway (an old link), the page
+// just says it isn't open to you.
 const notMatch = (t) => !t.group && !state.fits.includes(t.id) && t.members.length < t.chairs && !t.members.some((m) => m.id === uid);
-// Groups you can't join (comfort settings or a block) are simply not shown.
-// If one is opened anyway (an old link), this is all it says.
 const WHY = "This one isn't open to you right now.";
 // Groups you can join but share no interests with: a fun "Wild card" instead of nothing.
 const wildCard = (t, shared) => !shared.length && t.members.some((m) => m.id !== uid)
@@ -998,6 +1001,19 @@ function onboardView() {
     ${withBack ? `<header class="hdr"><button class="back" id="back" aria-label="Back">${ICONS.back}</button><span></span></header>` : ""}
     <div class="ob">${html}</div>`);
 
+  // Step 0 while remote testing: just the name and a way in.
+  if (step === 0 && REMOTE_TEST) {
+    const f = ob(`
+      <div class="grow"></div>
+      <div class="poster tex g-pink titlecard">
+        <h1 class="huge">Side<br><em style="color:var(--dark)">Quest</em></h1>
+        <p>An easy, no-pressure way to go out and make friends. Always 3 or more, always somewhere public.</p>
+      </div>
+      <div class="grow"></div>
+      <button class="btn pink" id="start">Get started</button>`);
+    f.querySelector("#start").onclick = () => { mode = "solo"; store.set("mode", "solo"); go(1); };
+    return f;
+  }
   // Step 0: trying it with other people, or on your own?
   if (step === 0) {
     const f = ob(`
@@ -1023,7 +1039,7 @@ function onboardView() {
   if (step === 1) {
     const f = ob(`
       <h1 style="margin-top:4px">Nice to <em>meet</em> you</h1>
-      <p class="sub">${mode === "solo" ? "Practice mode. Everyone else you'll see is pretend." : "You'll see real people's groups and plans."}</p>
+      <p class="sub">${REMOTE_TEST ? "Everyone else you'll meet in here is pretend, so you can try everything on your own." : mode === "solo" ? "Practice mode. Everyone else you'll see is pretend." : "You'll see real people's groups and plans."}</p>
       <label class="lbl" for="name">First name</label>
       <input id="name" maxlength="20" placeholder="Your first name" autocomplete="off" value="${esc(quiz.name)}">
       <label class="lbl" for="email">KU email</label>
@@ -1270,7 +1286,6 @@ function homeView() {
   f.querySelector("#browse").onclick = () => { tab = "groups"; sub = null; render(); };
   f.querySelector("#allplans").onclick = () => { tab = "plans"; render(); };
   const nowEl = f.querySelector("#now");
-  const hiddenNow = state.tables.filter((t) => !t.planned && notMatch(t) && (filter === "all" || t.mode === filter));
   if (!now.length) nowEl.append(emptyCard(`No open groups that fit you right now.`, `${ic("seat", 18)} Start one`, () => startForm("open", "food")));
   now.forEach((x) => nowEl.append(groupCard(x)));
   // Swipe through open groups; the dots show which card you're on.
@@ -1303,12 +1318,12 @@ function emptyCard(text, label, onClick) {
   return f;
 }
 
-function groupCard(t, nomatch) {
+function groupCard(t) {
   const full = t.members.length >= t.chairs;
   const host = t.members.find((m) => m.id === t.hostId) || t.members[0];
   const shared = sharedIn(t);
   const card = $(`
-    <div class="gcard ${nomatch ? "nomatch" : ""}">
+    <div class="gcard">
       <div class="row" style="justify-content:space-between">
         <div style="flex:0"><span class="tag ${t.mode}">${ic(t.mode, 14, 2.4)} ${act(t.mode).label}</span></div>
         <div class="muted" style="text-align:right;font-weight:700">${minsLeft(t)} min left</div>
@@ -1319,20 +1334,19 @@ function groupCard(t, nomatch) {
       <div class="grow-row">
         <span class="host" aria-hidden="true">${face(host.emoji, 72)}</span>
         <div class="chairs">${t.members.filter((m) => m !== host).map((m) => inSeat(m.emoji)).join("")}${seats(t.chairs - t.members.length)}</div>
-        <button class="btn sm pink join" style="flex:none" ${full || nomatch ? "disabled" : ""}>${full ? "Full" : nomatch ? "Not a match" : "Join"}</button>
+        <button class="btn sm pink join" style="flex:none" ${full ? "disabled" : ""}>${full ? "Full" : "Join"}</button>
       </div>
-      ${nomatch ? `<div class="why">${WHY}</div>` : ""}
     </div>`);
   card.querySelector("button").onclick = () => api("join", { tableId: t.id });
   return card;
 }
 
-function planCard(t, nomatch) {
+function planCard(t) {
   const going = t.members.some((m) => m.id === uid);
   const full = t.members.length >= t.chairs;
   const shared = sharedIn(t);
   const card = $(`
-    <div class="pcard ${nomatch ? "nomatch" : ""}">
+    <div class="pcard">
       <div class="top tex g-${t.mode}">
         <div class="row" style="justify-content:space-between;padding-right:28px">
           <div style="flex:0"><span class="tag light">${ic(t.mode, 14, 2.4)} ${act(t.mode).label}</span></div>
@@ -1346,10 +1360,9 @@ function planCard(t, nomatch) {
         ${shared.length ? `<div><span class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</span></div>` : wildCard(t, shared)}
         <div class="row" style="margin-top:10px">
           <div class="chairs">${t.members.map((m) => inSeat(m.emoji)).join("")}${seats(t.chairs - t.members.length)}</div>
-          ${going ? `<span class="status" style="flex:none;padding:9px 13px;font-size:14px">${ic("check", 13, 3)} Going</span>` : `<button class="btn sm" style="flex:none" data-join ${full || nomatch ? "disabled" : ""}>${full ? "Full" : nomatch ? "Not a match" : "I'm in"}</button>`}
+          ${going ? `<span class="status" style="flex:none;padding:9px 13px;font-size:14px">${ic("check", 13, 3)} Going</span>` : `<button class="btn sm" style="flex:none" data-join ${full ? "disabled" : ""}>${full ? "Full" : "I'm in"}</button>`}
         </div>
-        ${nomatch ? `<div class="why">${WHY}</div>` : ""}
-      </div>
+        </div>
     </div>`);
   card.querySelector(".pcard").onclick = (e) => {
     if (e.target.closest("[data-join]")) api("join", { tableId: t.id });
@@ -1377,7 +1390,6 @@ function plansView() {
   const mineEl = f.querySelector("#mine");
   mine.forEach((t) => mineEl.append(planCard(t)));
   const openEl = f.querySelector("#open");
-  const hiddenPlans = all.filter((t) => !mine.includes(t) && notMatch(t) && (filter === "all" || t.mode === filter));
   if (!open.length) openEl.append(emptyCard("No open plans that fit you yet.", `${ic("calendar", 18)} Plan an outing`, () => startForm("plan", "event")));
   open.forEach((t) => openEl.append(planCard(t)));
   return f;
@@ -1433,7 +1445,6 @@ function groupsView() {
     // Not in a group yet: browse every open group, filtered like the Plans tab.
     const pick = (x) => !x.planned && (filter === "all" || x.mode === filter);
     const open = state.tables.filter((x) => pick(x) && !x.group && state.fits.includes(x.id));
-    const hidden = state.tables.filter((x) => pick(x) && notMatch(x));
     nowPart.append($(`
       <h1 class="largetitle">Join a <em>group</em></h1>
       <p class="sub">Open groups happening right now. Join one, or start your own.</p>
@@ -1767,10 +1778,10 @@ function profileView() {
       <button class="btn lime" id="feedback">Send feedback</button>
     </div>
 
-    <div class="sec">How you're trying it</div>
+    ${REMOTE_TEST ? "" : `<div class="sec">How you're trying it</div>
     <div class="list">
       <button class="li" id="mode"><span class="ic tex ${mode === "solo" ? "g-blue" : "g-lime"}">${ic(mode === "solo" ? "person" : "groups", 20)}</span><span class="tx"><b>${mode === "solo" ? "On my own" : "With other people"}</b><span class="muted">${mode === "solo" ? "Practice mode. Everyone else is pretend." : "You see real people's groups and plans."}</span></span><span class="btn sm ghost" style="flex:none">Switch</span></button>
-    </div>
+    </div>`}
 
     <div class="sec">Account</div>
     <div class="list">
@@ -1815,7 +1826,7 @@ function profileView() {
   f.querySelector("#feedback").onclick = () => { sub = "feedback"; render(); };
   f.querySelector("#ptype").onclick = () => { pickingType = !pickingType; rerender(); };
   f.querySelectorAll("[data-type]").forEach((b) => b.onclick = () => { pickingType = false; saveProfile({ ...profile, archetype: b.dataset.type }); toast(`You're ${ARCHETYPES[b.dataset.type].label}`); rerender(); });
-  f.querySelector("#mode").onclick = () => setMode(mode === "solo" ? "live" : "solo");
+  f.querySelector("#mode")?.addEventListener("click", () => setMode(mode === "solo" ? "live" : "solo"));
   f.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => {
     const k = b.dataset.i;
     if (s.interests.includes(k)) s.interests = s.interests.filter((x) => x !== k);
