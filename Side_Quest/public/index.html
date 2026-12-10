@@ -458,6 +458,11 @@
   .gcard .sat { width: 28px; height: 28px; display: grid; place-items: center; background: #221f28; border-radius: 20.44px 7.56px 20.72px 7.28px; overflow: hidden; flex: none; }
   .gcard .seat { border: 1px dashed #f6f0e6; border-radius: 30px; opacity: .45; }
   .gcard .join { width: 101px; padding: 9px 15px; border-radius: 30px 26px 28px 25px; }
+  /* 5-person groups: 4 seats next to the host need a little less room each, or the last one gets cut off */
+  .gcard .grow-row.c5 .join { width: 84px; padding: 9px 12px; }
+  .gcard .grow-row.c5 .chairs { gap: 5px; }
+  .gcard .grow-row.c5 .sat, .gcard .grow-row.c5 .seat { width: 26px; height: 26px; }
+  .gcard .grow-row.c5 .sat .mascot { width: 22px !important; height: 22px !important; }
   .dots { display: flex; justify-content: center; gap: 4px; margin: 8px 0 0; }
   .dots button { width: 24px; height: 24px; display: grid; place-items: center; }
   .dots i { display: block; width: 8px; height: 8px; border-radius: 50px; background: #fff; transition: width .2s; }
@@ -1322,7 +1327,7 @@ function groupCard(t) {
       <h3>${esc(t.spot)}</h3>
       <div class="muted">${esc(host.name)}'s group · ${esc(t.topic)}</div>
       ${shared.length ? `<div><span class="common">In common: ${shared.map((i) => esc(interestLabel(i))).join(", ")}</span></div>` : wildCard(t, shared)}
-      <div class="grow-row">
+      <div class="grow-row ${t.chairs >= 5 ? "c5" : ""}">
         <span class="host" aria-hidden="true">${face(host.emoji, 72)}</span>
         <div class="chairs">${t.members.filter((m) => m !== host).map((m) => inSeat(m.emoji)).join("")}${seats(t.chairs - t.members.length)}</div>
         <button class="btn sm pink join" style="flex:none" ${full ? "disabled" : ""}>${full ? "Full" : "Join"}</button>
