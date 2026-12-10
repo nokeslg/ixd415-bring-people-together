@@ -3,6 +3,16 @@
 IXD415 Emerging Tech, Project 2, University of Kansas. Five weeks, ten sessions.
 Team: Cami, Loudon, Madi.
 
+---
+
+## 👉 Final product: [Side Quest](https://sqku.pages.dev)
+
+### **Live link: https://sqku.pages.dev**
+
+Works best on a phone. On a laptop it shows inside a phone frame. If nobody else is online, choose practice mode to try it with pretend people. The code is in [`Side_Quest/`](Side_Quest/).
+
+---
+
 ## Who we might be designing for, and why
 
 Week 1 homework: one paragraph each. Rewrite this section whenever the project changes.
