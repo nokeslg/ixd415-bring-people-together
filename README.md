@@ -11,6 +11,8 @@ Team: Cami, Loudon, Madi.
 
 Works best on a phone. On a laptop it shows inside a phone frame. If nobody else is online, choose practice mode to try it with pretend people. The code is in [`Side_Quest/`](Side_Quest/).
 
+The whole project from beginning to end, with evidence for each step: [WALKTHROUGH.md](WALKTHROUGH.md).
+
 ---
 
 ## Who we might be designing for, and why
@@ -58,6 +60,7 @@ Design something that gets real people working in a product together, online and
 | Path | What goes there |
 | --- | --- |
 | `README.md` | What the project is, in plain language. Rewrite it whenever the project changes. |
+| `WALKTHROUGH.md` | The whole project in order, from the brief to Side Quest, with links to the evidence. Start here for a case study. |
 | `log.md` | Running work journal, updated at least weekly: what we tested, with whom, what happened, what surprised us. |
 | `todo.md` | Shared to-do list with names and due dates. |
 | `notes/` | One file per interview. Copy `notes/_template.md`. Doesn't need to be polished. |
