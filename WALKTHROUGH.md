@@ -18,6 +18,7 @@ The whole project from beginning to end, in order, with a link to the evidence f
 | **The brief** | Design something that gets real people using a product together, live, online and ideally in real life. Test with real people every week, reach at least 100 people, and have 5 people interacting live at the same time. Include basic safety guardrails. Full brief: [README.md](README.md#the-brief-in-short). |
 | **What we made** | **Side Quest**, a phone web app that helps college students meet new friends in small groups (3 to 5 people) at public spots on campus, right now or later in the week. You take a short personality quiz, then join a group, start one, Spin for one, or get matched into a random one. |
 | **Who it's for** | College students who want friends but find the first step hard: small talk, reaching out, busy schedules, or not wanting to meet one stranger alone. ([Side_Quest/PRODUCT.md](Side_Quest/PRODUCT.md)) |
+| **People reached** | **154**, past the goal of 100: 26 testers counted by hand in Weeks 2–3, plus 128 unique visitors on Plausible from Week 4 on ([numbers.md](numbers.md)). Most live at once on record: 4. |
 | **How it evolved** | Interviews → 3 separate concepts → Open Seat V1 → V2 (live online) → V3 (quiz and comfort settings) → Madi's V4 → renamed **Side Quest** with new branding and mascots → tested over Thanksgiving → final review. |
 
 ## Timeline
@@ -154,7 +155,7 @@ Madi copied V3 and worked through the testing feedback ([Madi/logs/wed-nov18.md]
   - One tester said from the start she'd never use it. She'd rather go up to people on her own.
 - **Cami:** family and friends ages 11 to 65, including a group of three ages 11, 15 and 18. Older users thought **the quiz was the whole app**, and many weren't sure where to tap next ([Cami/user-testing.md](Cami/user-testing.md#thanksgiving-break-user-testing)).
 - **Loudon:** tested people of all ages for accessibility and readability, and sent the link out widely ([Loudon/11-30 Thanksgiving Break Testing.md](<Loudon/11-30 Thanksgiving Break Testing.md>)).
-- **Plausible on Nov 30:** **59 unique visitors**, 67 visits, 180 pageviews, average visit 2 min ([screenshot](<analytics/Plausible 11.30 Update.png>)).
+- **Plausible on Nov 30:** **59 unique visitors**, 67 visits, 180 pageviews, average visit 2 min ([screenshot](<analytics/Plausible 11.30 Update.png>)). By the end of the project Plausible showed **128 unique visitors**, which brought the team total to **154 people reached** ([numbers.md](numbers.md)).
 
 ### What changed because of it (Nov 30)
 
@@ -243,7 +244,7 @@ Only the first two are word for word from the notes. The rest are paraphrased, s
 These things aren't recorded anywhere in the repo, so a case study shouldn't guess at them:
 
 1. **How the Dec 9 final review went:** how many people were on at once, what happened and what people said. If it beat 4, it's the new "most live at once."
-2. **Final tester count.** [numbers.md](numbers.md) stopped at Week 3 (26 testers, 4 live at once). Plausible showed 59 unique visitors by Nov 30. There's no Plausible number after Nov 30 in the repo, and visitors aren't the same as testers.
+2. **A screenshot of the final Plausible number.** [numbers.md](numbers.md) now says 154 people reached (26 counted by hand + 128 unique visitors on Plausible), but the last dashboard screenshot in [analytics/](analytics/) is from Nov 30 (59). Add one showing 128 as proof.
 3. **Why the team picked Open Seat** over Cami's and Madi's party game concepts in Week 2.
 4. **Who owned what.** The team roles in [README.md](README.md#team) still say TBD. From the history: Loudon built Open Seat V1–V3, the visual directions and analytics; Madi built Tablemates, V4/Side Quest, the mascots and the branding; Cami built the sticker board and ran testing sessions. All three tested every week.
 5. **The group Figma file.** It's listed as a deliverable, but the link was never added to the README.

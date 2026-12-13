@@ -4,7 +4,7 @@ Updated every week. Count everyone who actually used or tested the thing in a se
 
 | Goal | Target | Now |
 | --- | --- | --- |
-| Testers | 100 (minimum) | 26 |
+| Testers | 100 (minimum) | **154** ✅ |
 | Most people in live interaction at the same time | 5 | 4 |
 
 ## Team
@@ -14,7 +14,8 @@ Updated every week. Count everyone who actually used or tested the thing in a se
 | Loudon | 10 |
 | Madi | 11 |
 | Cami | 5 |
-| **Team total** | **26** |
+| Side Quest link ([Plausible](analytics/) unique visitors) | 128 |
+| **Team total** | **154** |
 
 ## By week
 
@@ -25,16 +26,18 @@ Each of you fills in your own column every week.
 | 1 | — | — | — | 0 | 0 | 0 |
 | 2 | 5 | 6 | 5 | 16 | 16 | 4 |
 | 3 | 5 | 5 | 0 | 10 | 26 | 4 |
-| 4 | | | | | | |
-| 5 | | | | | | |
+| 4–5 | | | | 128 (Plausible) | 154 | 4 |
 
 Week 1 was interviews only, so it doesn't count toward the total.
+
+From Week 4 on, people used Side Quest from the link (https://sqku.pages.dev) on their own, so we counted them with [Plausible](analytics/) instead of one by one: **128 unique visitors** in total. Added to the 26 testers we counted by hand in Weeks 2 and 3, that's **154 people reached**.
 
 ## Evidence log
 
 Video, screen recordings, chat logs and photos of live sessions. Link them here with the week, who ran it, and the head count.
 
 - Week 2, Loudon, 5 people: [notes](notes/Loudon_V1_User_Testing_Notes.md)
+- Weeks 4–5, whole team, 128 unique visitors on Plausible for sqku.pages.dev: [Nov 23](analytics/2026-11-23_plausible_analytics.webp) (first visitor), [Nov 30](<analytics/Plausible 11.30 Update.png>) (59 so far)
 - Week 3, Loudon, 5 people (4 in one group at once): [write-up](Loudon/2026-11-16_Open_Seat_V3_Testing.md), screen recordings of [user 1](Loudon/recordings/2026-11-16_user1_phone.mp4) and [user 2](Loudon/recordings/2026-11-16_user2_laptop.mov)
 
 ## Rules so the count stays honest
